@@ -3,14 +3,15 @@
 给已安装的 **OurTaikoPlay.app**（Unity 6000.6.7f1 / 6000.6.8f1 + Mono 后端）打补丁，
 **不需要 Unity 编辑器**。补丁按模块拆分，可以只装数据目录、只装译文，或加装飞出音符。
 
-## 1.0.2-555
+## 1.0.2-580
 
-当前基线是 `patches/1.0.2-555/`，对应上游提交 `067a25a9`。模块清单和依赖写在
-`patches/1.0.2-555/manifest.txt`，补丁按清单顺序逐项重放。555 在上游把设置侧栏的「关闭」拆成独立项、并把显示页的帧率行抽成 `Rendering(platform)`，这两处的译文与 BPM 分组已跟着新结构重放。
+当前基线是 `patches/1.0.2-580/`，对应 Nightly 提交 `f0105afae310c48a8aebcc9ed1434f45edcf5912`。模块清单和依赖写在
+`patches/1.0.2-580/manifest.txt`，补丁按清单顺序逐项重放。580 上游新增的浏览器账号授权和平台帧率处理均保留在对应模块中。
 
-- 555 补丁基于 553 的九个模块，另加音符平滑与窗口模式两个模块，简繁字体、结算和段位切图仍嵌入 `OurTaiko.Runtime.dll`。
+- 580 补丁基于 555 的十二个模块，简繁字体、结算和段位切图仍嵌入 `OurTaiko.Runtime.dll`。
 - BPM 读数可在设置里关闭；飞出音符仍是可选模块。
-- 补丁在 555 原版 DLL 上通过编译、译文与序列化字段布局检查。
+- `02-interface-language` 保留浏览器授权流程；`11-window-mode` 保留 580 的移动端帧率逻辑。
+- 全量补丁通过字段布局检查（`MonoBehaviour layout breaks: 0`）；译文表为 466 行，运行时使用 81 个键。
 
 - 韩文已经从 `UiText` 译文表移除；保留日文、简体、繁体三列。
 - 设置页语言行仍按上游提供英 / 日 / 简；繁体译文表保留给已有 `zh_tw` 设置和结算测试。
@@ -62,7 +63,7 @@ tools/patch-app.sh --preset core --with flying-notes
 tools/patch-app.sh --preset core --without result-page
 
 # 手工解决冲突后，直接编译当前源码树
-tools/patch-app.sh --source tools/build/source-1.0.2-555 --from-tree
+tools/patch-app.sh --source tools/build/source-1.0.2-580 --from-tree
 
 # 只编译和检查，不安装
 tools/patch-app.sh --preset full --no-install
@@ -73,7 +74,7 @@ tools/patch-app.sh --preset full --no-install --no-fetch
 
 脚本会按 app 的 `CFBundleShortVersionString` 找 `patches/<版本>/`，在清单的基线提交上
 按顺序应用选中的模块，自动补齐依赖，然后编译、过布局 / 译文两道闸门，最后安装并合并
-`settings.json`。没有显式选择时，终端里先列出 3 个功能序号并等待输入，可输入
+`settings.json`。没有显式选择时，终端里先列出 6 个功能序号并等待输入，可输入
 `1,3` 这样的多选；非交互环境默认 `1,2`（相当于 `core`）。
 不传 `--source` 时优先使用 `tools/build/source-<版本>`，避免在 `../OurTaikoPlay`
 的其它分支或未提交改动上误操作。
@@ -163,7 +164,7 @@ tools/restore.sh
 ## 目录
 
 ```
-patches/1.0.2-555/                        555 的模块补丁与清单
+patches/1.0.2-580/                        580 的模块补丁与清单
   manifest.txt                            基线、预设、模块依赖
   01-macos-data-root.patch                macOS 数据目录
   02-interface-language.patch             界面译文核心
@@ -177,7 +178,8 @@ patches/1.0.2-555/                        555 的模块补丁与清单
   10-note-filter.patch                    音符平滑（Bilinear）
   11-window-mode.patch                    窗口模式与尺寸
   12-pause-settings.patch                 暂停菜单的「游戏设置」入口
-play-preferences-1.0.2-555.patch          555 的合并补丁（手工重放时用）
+patches/1.0.2-555/                        555 的模块补丁归档
+play-preferences-1.0.2-580.patch          580 的合并补丁（手工重放时用）
 play-preferences-1.0.2-553.patch          553 的合并补丁（存档）
 play-preferences-1.0.2-531.patch          531 的合并补丁（存档）
 play-preferences-1.0.1-524.patch          524 的合并补丁（存档）
@@ -209,10 +211,10 @@ backup/                                   原版 DLL 与设置备份（不进仓
 tools/save-original.sh
 
 # 1) 编译
-tools/build-runtime-dll.sh tools/build/source-1.0.2-555 /Applications/OurTaikoPlay.app tools/build/1.0.2-555
+tools/build-runtime-dll.sh tools/build/source-1.0.2-580 /Applications/OurTaikoPlay.app tools/build/1.0.2-580
 
 # 2) 安装
-tools/install.sh tools/build/1.0.2-555/OurTaiko.Runtime.dll
+tools/install.sh tools/build/1.0.2-580/OurTaiko.Runtime.dll
 ```
 
 安装前会检查 `backup/OurTaiko.Runtime.<版本>.original.dll` 的字段布局；布局不一致会直接
@@ -227,15 +229,14 @@ tools/patch-app.sh --list
 tools/patch-app.sh --preset core --launch
 ```
 
-如果 app 版本还没有对应目录，先从上游建立新的 `patches/<版本>/`。当前 555 的流程是：
+如果 app 版本还没有对应目录，先从上游建立新的 `patches/<版本>/`。当前 580 的流程是：
 
 ```bash
-cd tools/build/source-1.0.2-555
-git fetch upstream
-git checkout -B play-preferences 067a25a9
+cd tools/build/source-1.0.2-580
+git checkout -B play-preferences-1.0.2-580 f0105afae310c48a8aebcc9ed1434f45edcf5912
 
 # 逐个应用模块，或直接用合并补丁
-git apply --3way ../../../play-preferences-1.0.2-555.patch
+git apply --3way ../../../play-preferences-1.0.2-580.patch
 ```
 
 更推荐直接用脚本：它按 manifest 顺序逐个应用，自动补依赖，并在安装前跑布局与译文闸门。
@@ -247,8 +248,8 @@ tools/patch-app.sh --preset full --no-install
 ## 自检
 
 ```bash
-tools/check-layout.sh backup/OurTaiko.Runtime.1.0.2-555.original.dll tools/build/1.0.2-555/OurTaiko.Runtime.dll
-python3 tools/check-translations.py tools/build/source-1.0.2-555
+tools/check-layout.sh backup/OurTaiko.Runtime.1.0.2-580.original.dll tools/build/1.0.2-580/OurTaiko.Runtime.dll
+python3 tools/check-translations.py tools/build/source-1.0.2-580
 ```
 
 `check-layout.sh` 必须输出 `MonoBehaviour layout breaks: 0`，`check-translations.py` 必须输出

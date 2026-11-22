@@ -1,5 +1,19 @@
+diff --git a/Assets/OurTaiko/Runtime/Core/GameLoop.cs b/Assets/OurTaiko/Runtime/Core/GameLoop.cs
+index c4e6bf4e..c0e3b934 100644
+--- a/Assets/OurTaiko/Runtime/Core/GameLoop.cs
++++ b/Assets/OurTaiko/Runtime/Core/GameLoop.cs
+@@ -21,6 +21,9 @@ void Update()
+         {
+             GameTimeline.UpdateFrame();
+             InputManager.OnPreUpdate();
++            // The window can also be changed from its own zoom / full screen buttons, outside the
++            // settings; this reads it back a few times a second (Settings > Display follows it).
++            DisplaySettings.ReadWindow(Time.unscaledTime);
+         }
+     }
+ }
 diff --git a/Assets/OurTaiko/Runtime/Core/GamePaths.cs b/Assets/OurTaiko/Runtime/Core/GamePaths.cs
-index d1128ec5b5e28484cc79d1f3a346f4fb8048b47e..35c77bed5adc186a1dd679114e7ddc18bbbd49b5 100644
+index d1128ec5..35c77bed 100644
 --- a/Assets/OurTaiko/Runtime/Core/GamePaths.cs
 +++ b/Assets/OurTaiko/Runtime/Core/GamePaths.cs
 @@ -4,30 +4,68 @@
@@ -81,7 +95,7 @@ index d1128ec5b5e28484cc79d1f3a346f4fb8048b47e..35c77bed5adc186a1dd679114e7ddc18
          static bool Writable(string directory)
          {
 diff --git a/Assets/OurTaiko/Runtime/Core/GameSettings.cs b/Assets/OurTaiko/Runtime/Core/GameSettings.cs
-index fc635a6a090329491e09b1c790bdcfe88be48bf5..3f88378fe3cb96d16b5c57c5721c9fe6a26fc6ac 100644
+index fc635a6a..e3fdded2 100644
 --- a/Assets/OurTaiko/Runtime/Core/GameSettings.cs
 +++ b/Assets/OurTaiko/Runtime/Core/GameSettings.cs
 @@ -30,6 +30,8 @@ public static GameSettings FromJson(string json)
@@ -93,7 +107,32 @@ index fc635a6a090329491e09b1c790bdcfe88be48bf5..3f88378fe3cb96d16b5c57c5721c9fe6
              settings.audio ??= new AudioOptions();
              settings.audio.volume ??= new SoundVolumes();
              settings.audio.backend = settings.audio.Backend;
-@@ -178,7 +180,16 @@ public sealed class DisplaySettings
+@@ -155,6 +157,24 @@ public void SetJudgeMs(int window, int ms)
+             else if (window == 1) { judgeOkMs = ms; judgeGoodMs = Math.Min(judgeGoodMs, ms); judgeBadMs = Math.Max(judgeBadMs, ms); }
+             else { judgeBadMs = ms; judgeOkMs = Math.Min(judgeOkMs, ms); judgeGoodMs = Math.Min(judgeGoodMs, judgeOkMs); }
+         }
++
++        // 自动连打: one switch per drum (Settings > Controls, under each drum's keys) and, once it is
++        // on, one of three speeds. While playing, that seat's drum strikes the balloon, kusudama or
++        // drumroll under the cursor by itself (PlaySession.AutoRoll); normal notes stay the player's.
++        public bool autoRollP1, autoRollP2;
++        // Strikes a second: Low, Medium, High, in the speed row's order.
++        public static readonly int[] AutoRollSpeeds = { 30, 60, 90 };
++        public const int AutoRollLevelDefault = 1;
++        public int autoRollLevelP1 = AutoRollLevelDefault, autoRollLevelP2 = AutoRollLevelDefault;
++        public bool AutoRoll(int seat) => seat == 1 ? autoRollP2 : autoRollP1;
++        // 0-2, clamped: an unknown saved value falls back to the nearest speed.
++        public int AutoRollLevel(int seat) => Math.Clamp(seat == 1 ? autoRollLevelP2 : autoRollLevelP1, 0, AutoRollSpeeds.Length - 1);
++        public int AutoRollSpeed(int seat) => AutoRollSpeeds[AutoRollLevel(seat)];
++        public void SetAutoRollLevel(int seat, int level)
++        {
++            level = Math.Clamp(level, 0, AutoRollSpeeds.Length - 1);
++            if (seat == 1) autoRollLevelP2 = level; else autoRollLevelP1 = level;
++        }
+     }
+ 
+     [Serializable]
+@@ -178,7 +198,16 @@ public sealed class DisplaySettings
          public const int MovieLaneOpacityDefault = 40, MovieLaneOpacityStep = 5;
          public int movieLaneOpacity = MovieLaneOpacityDefault;
          public float MovieLaneAlpha => Mathf.Clamp(movieLaneOpacity, 0, 100) / 100f;
@@ -111,7 +150,7 @@ index fc635a6a090329491e09b1c790bdcfe88be48bf5..3f88378fe3cb96d16b5c57c5721c9fe6
          // Applies these settings to the running player; render every frame (no frame skipping).
          public void Apply()
          {
-@@ -188,6 +199,62 @@ public void Apply()
+@@ -188,6 +217,121 @@ public void Apply()
              // rate of the display mode it asked for; on iOS Unlimited is the screen's fastest rate.
              // See DisplayRefreshRate.
              Application.targetFrameRate = DisplayRefreshRate.Request(targetFrameRate == Unlimited ? 0 : TargetFrameRate, TargetFrameRate);
@@ -128,22 +167,80 @@ index fc635a6a090329491e09b1c790bdcfe88be48bf5..3f88378fe3cb96d16b5c57c5721c9fe6
 +        public int WindowSize => Math.Clamp(windowSize, 0, WindowWidths.Length - 1);
 +        public int WindowWidth => WindowWidths[WindowSize];
 +        public int WindowHeight => WindowHeights[WindowSize];
++        const int WindowSizeTolerance = 12;
 +
 +        // Applied from Apply() (the settings overlay calls it on every change): only when the mode
 +        // or the size really changed, so editing another row never snaps back a window the player
-+        // has just moved or resized.
-+        [NonSerialized] bool windowApplied;
-+        [NonSerialized] bool appliedWindowed;
-+        [NonSerialized] int appliedWindowSize;
++        // has just moved or resized. They describe the one real window rather than a settings object,
++        // so they are static: SettingManager keeps a fresh clone after every change, and a clone
++        // would otherwise forget what was applied and resize the window again.
++        static bool windowApplied;
++        static bool appliedWindowed;
++        static int appliedWindowSize;
++        // The pixels per point of the last window opened (2 on a Retina Mac), so the window's own
++        // size can be read back in the units the settings use.
++        static int appliedScale = 1;
++        // A window just set from the settings needs a moment to reach its mode and size; the sync
++        // below must not read the old one back in the meantime.
++        static float windowSettledAt;
++
++        int PixelScale => Math.Max(1, appliedScale);
++
++        // The preset the window matches now, or -1 when it is another size.
++        int WindowSizeOnScreen()
++        {
++            int scale = PixelScale;
++            for (int i = 0; i < WindowWidths.Length; i++)
++                if (Math.Abs(Screen.width - WindowWidths[i] * scale) <= WindowSizeTolerance * scale
++                    && Math.Abs(Screen.height - WindowHeights[i] * scale) <= WindowSizeTolerance * scale) return i;
++            return -1;
++        }
++
++        // Follows the window the system put us in: macOS's zoom and full screen buttons change it
++        // without going through Settings. True when the settings moved, so the caller saves them;
++        // the applied fields follow too, so ApplyWindow does not resize a window the player has just
++        // set. Only a standard window counts as windowed: macOS reports its own full screen as
++        // MaximizedWindow, and a native full screen Screen.fullScreen covers.
++        public bool SyncFromWindow()
++        {
++            if (Time.unscaledTime < windowSettledAt) return false;
++            bool actualWindowed = Screen.fullScreenMode == FullScreenMode.Windowed && !Screen.fullScreen;
++            if (actualWindowed != windowed)
++            {
++                windowed = actualWindowed;
++                windowApplied = true; appliedWindowed = actualWindowed;
++                return true;
++            }
++            if (!actualWindowed) return false;
++            int size = WindowSizeOnScreen();
++            if (size < 0 || size == windowSize) return false;
++            windowSize = size;
++            windowApplied = true; appliedWindowSize = size;
++            return true;
++        }
++
++        // Polled by GameLoop a few times a second; SettingManager writes the file only on a change.
++        [NonSerialized] static float nextWindowRead;
++        public static void ReadWindow(float now)
++        {
++            if (now < nextWindowRead || !OwnsWindow) return;
++            nextWindowRead = now + 0.25f;
++            var manager = SettingManager.Instance;
++            if (manager == null || !manager.Settings.display.SyncFromWindow()) return;
++            manager.Set(manager.Settings);
++        }
++
++        static bool OwnsWindow => Application.platform == RuntimePlatform.OSXPlayer
++            || Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.LinuxPlayer;
 +
 +        void ApplyWindow()
 +        {
-+            if (Application.platform != RuntimePlatform.OSXPlayer && Application.platform != RuntimePlatform.WindowsPlayer
-+                && Application.platform != RuntimePlatform.LinuxPlayer) return;
++            if (!OwnsWindow) return;
 +            if (windowApplied && appliedWindowed == windowed && appliedWindowSize == windowSize) return;
 +            windowApplied = true;
 +            appliedWindowed = windowed;
 +            appliedWindowSize = windowSize;
++            windowSettledAt = Time.unscaledTime + 0.6f;
 +            if (windowed)
 +            {
 +                // Unity resolves in pixels while the rows read as points: on a Retina Mac a
@@ -151,6 +248,7 @@ index fc635a6a090329491e09b1c790bdcfe88be48bf5..3f88378fe3cb96d16b5c57c5721c9fe6
 +                // Twice the size on macOS; a display too small for it gets the largest 16:9 that
 +                // fits instead of a window hanging off the screen.
 +                int scale = Application.platform == RuntimePlatform.OSXPlayer ? 2 : 1;
++                appliedScale = scale;
 +                int width = WindowWidth * scale, height = WindowHeight * scale;
 +                // Either source may be points or pixels depending on the platform; the larger
 +                // one is the display as the window has to fit on it.
@@ -174,7 +272,7 @@ index fc635a6a090329491e09b1c790bdcfe88be48bf5..3f88378fe3cb96d16b5c57c5721c9fe6
          }
  
          // An unknown value in settings.json falls back to the 120 FPS default. On mobile -1 means
-@@ -202,5 +269,14 @@ public int TargetFrameRate
+@@ -202,5 +346,14 @@ public int TargetFrameRate
                  return targetFrameRate;
              }
          }
@@ -191,7 +289,7 @@ index fc635a6a090329491e09b1c790bdcfe88be48bf5..3f88378fe3cb96d16b5c57c5721c9fe6
  }
 diff --git a/Assets/OurTaiko/Runtime/Core/InGameFont.cs b/Assets/OurTaiko/Runtime/Core/InGameFont.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..907322effac3f5cba06502bbc0ed3d641606bbf1
+index 00000000..907322ef
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Core/InGameFont.cs
 @@ -0,0 +1,159 @@
@@ -356,7 +454,7 @@ index 0000000000000000000000000000000000000000..907322effac3f5cba06502bbc0ed3d64
 +}
 diff --git a/Assets/OurTaiko/Runtime/Core/InGameFont.cs.meta b/Assets/OurTaiko/Runtime/Core/InGameFont.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..cc684ac12597f849335dd910f48fecde804d86d1
+index 00000000..cc684ac1
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Core/InGameFont.cs.meta
 @@ -0,0 +1,11 @@
@@ -373,7 +471,7 @@ index 0000000000000000000000000000000000000000..cc684ac12597f849335dd910f48fecde
 +  assetBundleVariant:
 diff --git a/Assets/OurTaiko/Runtime/Core/MacPlayerData.cs b/Assets/OurTaiko/Runtime/Core/MacPlayerData.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..09b54d9bea8506c71fb36e68c2d2decee0465379
+index 00000000..09b54d9b
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Core/MacPlayerData.cs
 @@ -0,0 +1,55 @@
@@ -434,19 +532,49 @@ index 0000000000000000000000000000000000000000..09b54d9bea8506c71fb36e68c2d2dece
 +}
 diff --git a/Assets/OurTaiko/Runtime/Core/MacPlayerData.cs.meta b/Assets/OurTaiko/Runtime/Core/MacPlayerData.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..79a53e54804f28f0c4256f90dfbed3d8b6432c01
+index 00000000..79a53e54
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Core/MacPlayerData.cs.meta
 @@ -0,0 +1,2 @@
 +fileFormatVersion: 2
 +guid: 1193abf3f0f84c3188de6e6e679e3496
 \ No newline at end of file
+diff --git a/Assets/OurTaiko/Runtime/Core/PlaySession.cs b/Assets/OurTaiko/Runtime/Core/PlaySession.cs
+index 547c1465..7474c28e 100644
+--- a/Assets/OurTaiko/Runtime/Core/PlaySession.cs
++++ b/Assets/OurTaiko/Runtime/Core/PlaySession.cs
+@@ -434,6 +434,25 @@ public Judgment Hit(bool ka, double time)
+             return Judgment.None;
+         }
+ 
++        // 自动连打 (Settings > Controls): one don on the balloon, kusudama or drumroll under the cursor,
++        // struck as often as `hitsPerSecond` (the speed row's 30, 60 or 90) allows since the note began,
++        // so a dropped frame catches up instead of losing hits. Normal notes, Ad-Libs and mines are
++        // never touched; `time` is the play clock, as Hit's.
++        public bool AutoRoll(double time, double hitsPerSecond)
++        {
++            if (hitsPerSecond <= 0) return false;
++            double chart = time - JudgeOffset;
++            int roll = HittableLong(false, chart);
++            if (roll < 0) return false;
++            var note = Chart.Notes[roll];
++            if (note.Kind != NoteKind.Balloon && note.Kind != NoteKind.Kusudama && !note.IsDrumroll) return false;
++            int due = (int)((chart - Math.Max(note.Time, practiceStart)) * hitsPerSecond) + 1;
++            // A player's own hits count here too, so mashing faster never stacks with the switch.
++            if (longHits[roll] >= due) return false;
++            HitLong(roll, time);
++            return true;
++        }
++
+         // OpenTaiko's judged-from-nearest notes, the Ad-Lib and the mine: either colour, taken only
+         // within 可 (a press in their 不可 range goes on as if they were not there). As
+         // GetChipToJudgeIgnoringRollBody: the latest past one hides the older notes; a past note
 diff --git a/Assets/OurTaiko/Runtime/Core/UiText.cs b/Assets/OurTaiko/Runtime/Core/UiText.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..fc1457ce3fb9c7fa95d5fd18e46f3abc89f6b029
+index 00000000..3cc191b6
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Core/UiText.cs
-@@ -0,0 +1,697 @@
+@@ -0,0 +1,693 @@
 +using System.Collections.Generic;
 +using TMPro;
 +using UnityEngine;
@@ -499,18 +627,6 @@ index 0000000000000000000000000000000000000000..fc1457ce3fb9c7fa95d5fd18e46f3abc
 +                Row("譜面の BPM を小さな数字で表示します。曲リストの各曲板、難易度選択、演奏中の右下に出ます。",
 +                    "以很小的数字显示谱面 BPM：曲目列表的每张歌曲板、难度选择页和游玩时右下角。",
 +                    "以很小的數字顯示譜面 BPM：曲目列表的每張歌曲板、難度選擇頁和遊玩時右下角。"),
-+            ["Window Mode"] = Row("ウィンドウモード", "窗口模式", "視窗模式"),
-+            ["Full Screen"] = Row("全画面", "全屏", "全螢幕"),
-+            ["Window"] = Row("ウィンドウ", "窗口", "視窗"),
-+            ["Full Screen fills the display; Window runs in a 16:9 window at the size below."] =
-+                Row("全画面はディスプレイ全体を使います。ウィンドウは下のサイズで 16:9 の窓になります。",
-+                    "全屏使用整个显示器；窗口模式按下方的尺寸开一个 16:9 的窗口。",
-+                    "全螢幕使用整個顯示器；視窗模式按下方的尺寸開一個 16:9 的視窗。"),
-+            ["Window Size"] = Row("ウィンドウサイズ", "窗口大小", "視窗大小"),
-+            ["The window's size while Window Mode is Window. Every choice is 16:9."] =
-+                Row("ウィンドウモードのときの大きさです。すべて 16:9 です。",
-+                    "窗口模式下的尺寸，全部为 16:9。",
-+                    "視窗模式下的尺寸，全部為 16:9。"),
 +            ["Window Mode"] = Row("ウィンドウモード", "窗口模式", "視窗模式"),
 +            ["Full Screen"] = Row("全画面", "全屏", "全螢幕"),
 +            ["Window"] = Row("ウィンドウ", "窗口", "視窗"),
@@ -1043,6 +1159,14 @@ index 0000000000000000000000000000000000000000..fc1457ce3fb9c7fa95d5fd18e46f3abc
 +            ["{0}'s OurTaiko account (sso.ourtaiko.org). Enter the password below to sign in."] = Row("{0} の OurTaiko アカウント（sso.ourtaiko.org）。下のパスワードでサインインします。", "{0} 的 OurTaiko 账号（sso.ourtaiko.org）。在下面输入密码登录。", "{0} 的 OurTaiko 帳號（sso.ourtaiko.org）。在下面輸入密碼登入。"),
 +            ["自定义判定 不计成绩"] = Row("カスタム判定・記録なし", "自定义判定 不计成绩", "自訂判定 不計成績"),
 +            ["Add a Key"] = Row("キーを追加", "添加按键", "新增按鍵"),
++            ["Auto Roll"] = Row("自動連打", "自动连打", "自動連打"),
++            ["While playing, this drum strikes balloons and drumrolls by itself. Normal notes are still yours."] =
++                Row("演奏中、風船と連打を自動で叩きます。普通の音符は自分で叩きます。",
++                    "游玩时自动敲击气球与连打（黄条）。普通音符仍由自己敲击。",
++                    "遊玩時自動敲擊氣球與連打（黃條）。普通音符仍由自己敲擊。"),
++            ["Auto Roll Level"] = Row("自動連打の速さ", "自动连打档位", "自動連打檔位"),
++            ["How fast the drum strikes the long notes while Auto Roll is on."] =
++                Row("自動連打が長い音符を叩く速さです。", "自动连打敲击长音的速度。", "自動連打敲擊長音的速度。"),
 +            ["Reset to Default"] = Row("既定に戻す", "恢复默认", "回復預設"),
 +            ["Song Clock"] = Row("楽曲クロック", "歌曲时钟", "歌曲時鐘"),
 +            ["Heard"] = Row("再生音基準", "听到的声音", "聽到的聲音"),
@@ -1146,7 +1270,7 @@ index 0000000000000000000000000000000000000000..fc1457ce3fb9c7fa95d5fd18e46f3abc
 +}
 diff --git a/Assets/OurTaiko/Runtime/Core/UiText.cs.meta b/Assets/OurTaiko/Runtime/Core/UiText.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..034b948f74e7930fa41f807c2f288ec428e1d61b
+index 00000000..034b948f
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Core/UiText.cs.meta
 @@ -0,0 +1,2 @@
@@ -1154,7 +1278,7 @@ index 0000000000000000000000000000000000000000..034b948f74e7930fa41f807c2f288ec4
 +guid: a4abd2e6cd5246158b0ce6e5f9b49204
 \ No newline at end of file
 diff --git a/Assets/OurTaiko/Runtime/Online/OnlineManager.cs b/Assets/OurTaiko/Runtime/Online/OnlineManager.cs
-index 1b1ef15b76a038301aaf7efc7877180c0629b1a1..1ab7e761959eb437edd9d3b3ec9b9fe5840e101d 100644
+index 1b1ef15b..1ab7e761 100644
 --- a/Assets/OurTaiko/Runtime/Online/OnlineManager.cs
 +++ b/Assets/OurTaiko/Runtime/Online/OnlineManager.cs
 @@ -232,8 +232,8 @@ public async Task<bool> LoginAsync(CancellationToken cancel = default, bool refr
@@ -1189,7 +1313,7 @@ index 1b1ef15b76a038301aaf7efc7877180c0629b1a1..1ab7e761959eb437edd9d3b3ec9b9fe5
                      {
                          await Client.LoadCatalogAsync(e, cancel);
 diff --git a/Assets/OurTaiko/Runtime/Play/DanPlayScene.cs b/Assets/OurTaiko/Runtime/Play/DanPlayScene.cs
-index 1148d3331324450ff7f78c1c80dae0c1e45f4693..d7716b70ef3b86a2ff3a342daf2aa88ffe784b8c 100644
+index 1148d333..d7716b70 100644
 --- a/Assets/OurTaiko/Runtime/Play/DanPlayScene.cs
 +++ b/Assets/OurTaiko/Runtime/Play/DanPlayScene.cs
 @@ -113,6 +113,10 @@ IEnumerator Start()
@@ -1241,7 +1365,7 @@ index 1148d3331324450ff7f78c1c80dae0c1e45f4693..d7716b70ef3b86a2ff3a342daf2aa88f
              if (state.Failed) Fill(row.bar, row.rainbow, view.barFail, null, full, "fail", false);
              else Fill(row.bar, row.rainbow, BarSprite(state.BarState, false), all ? view.rainbowAll : view.rainbow, full * state.Progress, state.BarState, false);
 diff --git a/Assets/OurTaiko/Runtime/Play/LaneSprite.cs b/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
-index d6a281ca50b8109648c925d0ce2fe3275a88df28..a839b2737ad192fbf73df97b228f016587c77085 100644
+index d6a281ca..a839b273 100644
 --- a/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
 +++ b/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
 @@ -39,6 +39,8 @@ void Fit()
@@ -1254,7 +1378,7 @@ index d6a281ca50b8109648c925d0ce2fe3275a88df28..a839b2737ad192fbf73df97b228f0165
              var child = spriteRenderer.transform;
              child.localScale = new Vector3(size.x * source.pixelsPerUnit / pixels.x,
 diff --git a/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs b/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
-index 720adc31ae56685c74905d59417123653d6a7347..3e1307265a7258159045098c509ba7d4e433434f 100644
+index 720adc31..3e130726 100644
 --- a/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
 +++ b/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
 @@ -26,7 +26,15 @@ public Material Material
@@ -1275,7 +1399,7 @@ index 720adc31ae56685c74905d59417123653d6a7347..3e1307265a7258159045098c509ba7d4
              }
          }
 diff --git a/Assets/OurTaiko/Runtime/Play/NoteArcView.cs b/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
-index aa6870a12cbf5d783280f0ba989b1c8f7f1fbbfa..551954a2daea7922b4e456ecc2cac26033930c09 100644
+index aa6870a1..551954a2 100644
 --- a/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
 +++ b/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
 @@ -14,16 +14,19 @@ public sealed class NoteArcView : MonoBehaviour
@@ -1398,7 +1522,7 @@ index aa6870a12cbf5d783280f0ba989b1c8f7f1fbbfa..551954a2daea7922b4e456ecc2cac260
              if (gaugeHitEffect != null) gaugeHitEffect.ShowTime(time);
          }
 diff --git a/Assets/OurTaiko/Runtime/Play/NoteLaneRenderer.cs b/Assets/OurTaiko/Runtime/Play/NoteLaneRenderer.cs
-index d1aa459877c4e7fec173c5118e8583641e0b46d5..4ab94cb42606e14feface8cf205b32b7f3773970 100644
+index d1aa4598..4ab94cb4 100644
 --- a/Assets/OurTaiko/Runtime/Play/NoteLaneRenderer.cs
 +++ b/Assets/OurTaiko/Runtime/Play/NoteLaneRenderer.cs
 @@ -323,11 +323,42 @@ Vector2 Position(ChartNote note, double time)
@@ -1445,7 +1569,7 @@ index d1aa459877c4e7fec173c5118e8583641e0b46d5..4ab94cb42606e14feface8cf205b32b7
              var shift = JudgeShift.At(session.Chart.JudgeMoves, time);
              judge = new Vector2(JudgeLocalX + (float)shift.X, JudgeLocalY - (float)shift.Y);
 diff --git a/Assets/OurTaiko/Runtime/Play/PauseMenuView.cs b/Assets/OurTaiko/Runtime/Play/PauseMenuView.cs
-index 28a6f587ac4bba4f18e0467e17202aee58428816..3013128f8244c4096a6de0cb807724f5b3c3cfc0 100644
+index 28a6f587..3013128f 100644
 --- a/Assets/OurTaiko/Runtime/Play/PauseMenuView.cs
 +++ b/Assets/OurTaiko/Runtime/Play/PauseMenuView.cs
 @@ -25,6 +25,8 @@ public sealed class PauseMenuView : MonoBehaviour
@@ -1574,7 +1698,7 @@ index 28a6f587ac4bba4f18e0467e17202aee58428816..3013128f8244c4096a6de0cb807724f5
              foreach (var press in InputManager.PlayerPresses)
              {
 diff --git a/Assets/OurTaiko/Runtime/Play/PlayScene.cs b/Assets/OurTaiko/Runtime/Play/PlayScene.cs
-index 180ef689ade389f11f199d15af4237e294442897..d218b8ca6a285ab148a101dff511559dafed430e 100644
+index 180ef689..d218b8ca 100644
 --- a/Assets/OurTaiko/Runtime/Play/PlayScene.cs
 +++ b/Assets/OurTaiko/Runtime/Play/PlayScene.cs
 @@ -73,6 +73,8 @@ private set
@@ -1646,10 +1770,42 @@ index 180ef689ade389f11f199d15af4237e294442897..d218b8ca6a285ab148a101dff511559d
  
          // 1P's drum (touch drum, tests); see PlayerLane.Hit.
 diff --git a/Assets/OurTaiko/Runtime/Play/PlayerLane.cs b/Assets/OurTaiko/Runtime/Play/PlayerLane.cs
-index ba9bd3a86a930bff1761dde049fa0b4485824b95..e2e53ed65df6df02e71a2ff4d2e5d125d2755c2c 100644
+index ba9bd3a8..f1c41304 100644
 --- a/Assets/OurTaiko/Runtime/Play/PlayerLane.cs
 +++ b/Assets/OurTaiko/Runtime/Play/PlayerLane.cs
-@@ -420,6 +420,8 @@ void SpawnArc(int index, Judgment result)
+@@ -161,6 +161,7 @@ public void Advance(double time)
+             // Each recorded press is judged at its own time, before the frame's, as the play judged it.
+             if (Replay != null)
+                 while (Replay.TryTake(time, out double at, out bool ka, out bool right)) ReplayHit(ka, right, at);
++            AutoRoll(time);
+             Session.Advance(time, AutoPlay);
+             UpdateBranchLane(time);
+             if (!AutoPlay && Replay == null) HitFirstDrumPress();
+@@ -246,6 +247,23 @@ void HitFirstDrumPress()
+             }
+         }
+ 
++        // 自动连打: while this seat's switch is on (Settings > Controls), its drum strikes the balloon,
++        // kusudama or drumroll under the cursor by itself, at the seat's speed (低 / 中 / 高), with the
++        // drum sound, the flash and a record entry as a press makes. Auto play and a replay strike
++        // their own hits.
++        void AutoRoll(double time)
++        {
++            if (AutoPlay || Replay != null || Session == null || !scene.AcceptsHits) return;
++            var play = SettingManager.EnsureInstance().Settings.play;
++            if (!play.AutoRoll(DrumSeat)) return;
++            if (!Session.AutoRoll(time, play.AutoRollSpeed(DrumSeat))) return;
++            bool right = nextAutoRight;
++            nextAutoRight = !nextAutoRight;
++            PlayDrum(false);
++            Feedback(false, right);
++            Record.Inputs.Add(((time - scene.JudgeOffset) * 1000, Online.PlayRecord.TypeOf(false, right)));
++        }
++
+         void PlayDrum(bool isKa)
+         {
+             var clip = isKa ? Ka : Don;
+@@ -420,6 +438,8 @@ void SpawnArc(int index, Judgment result)
          {
              if (Views.noteArcs == null) return;
              var note = Session.Chart.Notes[index];
@@ -1659,7 +1815,7 @@ index ba9bd3a86a930bff1761dde049fa0b4485824b95..e2e53ed65df6df02e71a2ff4d2e5d125
              if ((result == Judgment.Good || result == Judgment.Ok) && note.IsAdLib) kind = hitKa && !AutoPlay ? NoteKind.Ka : NoteKind.Don;
              else if (result == Judgment.Good || result == Judgment.Ok) kind = note.Kind;
 diff --git a/Assets/OurTaiko/Runtime/Play/PracticeView.cs b/Assets/OurTaiko/Runtime/Play/PracticeView.cs
-index 5ea28e147a2520f1f126c1c182e315cbe8ac3ac0..e7c0e436d0d6b1f4ba9faca90c57df51154fccdc 100644
+index 5ea28e14..e7c0e436 100644
 --- a/Assets/OurTaiko/Runtime/Play/PracticeView.cs
 +++ b/Assets/OurTaiko/Runtime/Play/PracticeView.cs
 @@ -9,26 +9,31 @@ public sealed class PracticeView : MonoBehaviour
@@ -1704,7 +1860,7 @@ index 5ea28e147a2520f1f126c1c182e315cbe8ac3ac0..e7c0e436d0d6b1f4ba9faca90c57df51
          }
 diff --git a/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs b/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d5f08dc049ea682c56b400c1ab276b3401a9c4bc
+index 00000000..d5f08dc0
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs
 @@ -0,0 +1,60 @@
@@ -1770,7 +1926,7 @@ index 0000000000000000000000000000000000000000..d5f08dc049ea682c56b400c1ab276b34
 +}
 diff --git a/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs.meta b/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..a9012dc0c44210f3b9d3c46e794af8035c744c43
+index 00000000..a9012dc0
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs.meta
 @@ -0,0 +1,11 @@
@@ -1787,7 +1943,7 @@ index 0000000000000000000000000000000000000000..a9012dc0c44210f3b9d3c46e794af803
 +  assetBundleVariant:
 diff --git a/Assets/OurTaiko/Runtime/Scenes/DanExamArt.cs b/Assets/OurTaiko/Runtime/Scenes/DanExamArt.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f1b01a9de70f78751d764d9abc51e254e961f9a4
+index 00000000..f1b01a9d
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Scenes/DanExamArt.cs
 @@ -0,0 +1,53 @@
@@ -1845,7 +2001,7 @@ index 0000000000000000000000000000000000000000..f1b01a9de70f78751d764d9abc51e254
 +    }
 +}
 diff --git a/Assets/OurTaiko/Runtime/Scenes/DanResultScene.cs b/Assets/OurTaiko/Runtime/Scenes/DanResultScene.cs
-index 3ca5315c6a63559c331264e629e4387b15d15dd3..48dff2c3f58eb68cb878b2d3b6979a775bcc279d 100644
+index 3ca5315c..48dff2c3 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/DanResultScene.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/DanResultScene.cs
 @@ -3,6 +3,7 @@
@@ -1906,7 +2062,7 @@ index 3ca5315c6a63559c331264e629e4387b15d15dd3..48dff2c3f58eb68cb878b2d3b6979a77
          Sprite Bar(string state, bool song) => state switch
          {
 diff --git a/Assets/OurTaiko/Runtime/Scenes/DanSelectScene.cs b/Assets/OurTaiko/Runtime/Scenes/DanSelectScene.cs
-index b456001aa52eac8119b4f60642cecf05dfd04350..0d845134a0b12bb05981aa60963ac77b69bc5bdd 100644
+index b456001a..0d845134 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/DanSelectScene.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/DanSelectScene.cs
 @@ -85,6 +85,18 @@ void Awake()
@@ -2046,7 +2202,7 @@ index b456001aa52eac8119b4f60642cecf05dfd04350..0d845134a0b12bb05981aa60963ac77b
          void ShowConfirm(double now)
          {
 diff --git a/Assets/OurTaiko/Runtime/Scenes/DanSelectWidgets.cs b/Assets/OurTaiko/Runtime/Scenes/DanSelectWidgets.cs
-index c3db38fe272e216a1d6ccaaf709d66697613dda9..7ada225e3ae5379ddeb25ad1fc9f21ae95f288f0 100644
+index c3db38fe..7ada225e 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/DanSelectWidgets.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/DanSelectWidgets.cs
 @@ -23,7 +23,7 @@ public PageTabs(RectTransform canvas, TextMeshProUGUI style, IReadOnlyList<strin
@@ -2108,7 +2264,7 @@ index c3db38fe272e216a1d6ccaaf709d66697613dda9..7ada225e3ae5379ddeb25ad1fc9f21ae
          }
  
 diff --git a/Assets/OurTaiko/Runtime/Scenes/EntryScene.cs b/Assets/OurTaiko/Runtime/Scenes/EntryScene.cs
-index 9ffb34eb3cfe29da228a2e78bf2ed7102d32d07b..3e67fb449debb2b7241ae6af4f8aa40152b87692 100644
+index 9ffb34eb..3e67fb44 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/EntryScene.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/EntryScene.cs
 @@ -117,8 +117,7 @@ void ShowExpiredAccounts(double now)
@@ -2153,7 +2309,7 @@ index 9ffb34eb3cfe29da228a2e78bf2ed7102d32d07b..3e67fb449debb2b7241ae6af4f8aa401
  
          public Image TouchArea { get; private set; }
 diff --git a/Assets/OurTaiko/Runtime/Scenes/OptionPanel.cs b/Assets/OurTaiko/Runtime/Scenes/OptionPanel.cs
-index e60d8a793a701153cdd8d41e3b5c0a87ad2eb259..2ccf231ad96f1378ff070226c409ff6c6c7b2f94 100644
+index e60d8a79..2ccf231a 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/OptionPanel.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/OptionPanel.cs
 @@ -75,6 +75,14 @@ public void Open(OptionMenu menu, double now)
@@ -2189,7 +2345,7 @@ index e60d8a793a701153cdd8d41e3b5c0a87ad2eb259..2ccf231ad96f1378ff070226c409ff6c
          }
  
 diff --git a/Assets/OurTaiko/Runtime/Scenes/PresentedScene.cs b/Assets/OurTaiko/Runtime/Scenes/PresentedScene.cs
-index 3f51abfc986ebdac270c81076f7e19bc03cabcd9..b9592493ed5d03a8641c1e6ac56c87e303768c4f 100644
+index 3f51abfc..b9592493 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/PresentedScene.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/PresentedScene.cs
 @@ -38,6 +38,7 @@ void Awake()
@@ -2210,7 +2366,7 @@ index 3f51abfc986ebdac270c81076f7e19bc03cabcd9..b9592493ed5d03a8641c1e6ac56c87e3
              }
              bar.gameObject.SetActive(false);
 diff --git a/Assets/OurTaiko/Runtime/Scenes/ResultAnalysisView.cs b/Assets/OurTaiko/Runtime/Scenes/ResultAnalysisView.cs
-index f075e7185330c43039699fb0945a2682dfde223e..d648f31824c9cf6cfc67016350e232f95d957fbd 100644
+index f075e718..d648f318 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/ResultAnalysisView.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/ResultAnalysisView.cs
 @@ -29,20 +29,23 @@ public void Bind(PlayResult result)
@@ -2303,7 +2459,7 @@ index f075e7185330c43039699fb0945a2682dfde223e..d648f31824c9cf6cfc67016350e232f9
          }
 diff --git a/Assets/OurTaiko/Runtime/Scenes/ResultArt.cs b/Assets/OurTaiko/Runtime/Scenes/ResultArt.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..1e63e279e5a0b25f5c267b5e4fc6cad8c7d76e31
+index 00000000..1e63e279
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Scenes/ResultArt.cs
 @@ -0,0 +1,89 @@
@@ -2398,7 +2554,7 @@ index 0000000000000000000000000000000000000000..1e63e279e5a0b25f5c267b5e4fc6cad8
 +}
 diff --git a/Assets/OurTaiko/Runtime/Scenes/ResultArt.cs.meta b/Assets/OurTaiko/Runtime/Scenes/ResultArt.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..1a67e110c06999922ba1a4264da9d86dafaa6729
+index 00000000..1a67e110
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Scenes/ResultArt.cs.meta
 @@ -0,0 +1,11 @@
@@ -2414,7 +2570,7 @@ index 0000000000000000000000000000000000000000..1a67e110c06999922ba1a4264da9d86d
 +  assetBundleName:
 +  assetBundleVariant:
 diff --git a/Assets/OurTaiko/Runtime/Scenes/ResultBoard.cs b/Assets/OurTaiko/Runtime/Scenes/ResultBoard.cs
-index 8c08cdf587d91ed9b24797f0f82b775e71555995..0b7c235176fe027a4193b66eb2e4641d16673100 100644
+index 8c08cdf5..0b7c2351 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/ResultBoard.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/ResultBoard.cs
 @@ -171,7 +171,9 @@ void DrawGauge(double now)
@@ -2480,7 +2636,7 @@ index 8c08cdf587d91ed9b24797f0f82b775e71555995..0b7c235176fe027a4193b66eb2e4641d
      }
  }
 diff --git a/Assets/OurTaiko/Runtime/Scenes/ResultScene.cs b/Assets/OurTaiko/Runtime/Scenes/ResultScene.cs
-index 9ef36e54abfbb049510d7367844b1129bcb6ba43..307958b866c5d5b2a365744273d39be29eee353e 100644
+index 9ef36e54..307958b8 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/ResultScene.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/ResultScene.cs
 @@ -387,7 +387,16 @@ void Bind()
@@ -2502,7 +2658,7 @@ index 9ef36e54abfbb049510d7367844b1129bcb6ba43..307958b866c5d5b2a365744273d39be2
              // ResultScreen::draw_overlay: coin_overlay's credit line (result shows no chip or invite), over the wipe.
              if (overlay != null) Coins = new CoinOverlayView(overlay, view.freePlay, null, null, null, null);
 diff --git a/Assets/OurTaiko/Runtime/Scenes/SettingManager.cs b/Assets/OurTaiko/Runtime/Scenes/SettingManager.cs
-index 9525752ec65dd2f8c9ee2368167b5abcf43ff014..fc39592b14dd7d4c7b4f1f7b8863bea850074ad9 100644
+index 9525752e..fc39592b 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/SettingManager.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/SettingManager.cs
 @@ -96,6 +96,7 @@ void Apply(GameSettings settings)
@@ -2514,7 +2670,7 @@ index 9525752ec65dd2f8c9ee2368167b5abcf43ff014..fc39592b14dd7d4c7b4f1f7b8863bea8
          }
  
 diff --git a/Assets/OurTaiko/Runtime/Scenes/SongLoadingScene.cs b/Assets/OurTaiko/Runtime/Scenes/SongLoadingScene.cs
-index b6f2ec85ab69851238a7705799fd74c4b07f5bb1..eb9b4b2f2a4335ccdac0c11b9ffd79e62aa92a4c 100644
+index b6f2ec85..eb9b4b2f 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/SongLoadingScene.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/SongLoadingScene.cs
 @@ -52,7 +52,7 @@ IEnumerator Start()
@@ -2588,7 +2744,7 @@ index b6f2ec85ab69851238a7705799fd74c4b07f5bb1..eb9b4b2f2a4335ccdac0c11b9ffd79e6
                      return file.Total > 0
                          ? $"{file.Received * 100 / file.Total}% ({Size(file.Received)}/{Size(file.Total)})"
 diff --git a/Assets/OurTaiko/Runtime/Scenes/SongSelectManager.Search.cs b/Assets/OurTaiko/Runtime/Scenes/SongSelectManager.Search.cs
-index c80cd6b649f03eac1ddd34cbee85c615d13c6caa..7004a673852a610d9b1c7c624def0b1d5c0559b9 100644
+index c80cd6b6..7004a673 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/SongSelectManager.Search.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/SongSelectManager.Search.cs
 @@ -20,12 +20,19 @@ internal void PlaySearchSound(Sound sound)
@@ -2614,7 +2770,7 @@ index c80cd6b649f03eac1ddd34cbee85c615d13c6caa..7004a673852a610d9b1c7c624def0b1d
  
          // A search board names the source it searches, if it is not every source.
 diff --git a/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Boards.cs b/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Boards.cs
-index 823c0bde980919d9f9eddfb1d1294a6507211749..63f0952ba6b48603b5fcf5a818ad77d9cc2648fd 100644
+index 823c0bde..63f0952b 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Boards.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Boards.cs
 @@ -87,6 +87,7 @@ void ReleaseView(Board board)
@@ -2635,7 +2791,7 @@ index 823c0bde980919d9f9eddfb1d1294a6507211749..63f0952ba6b48603b5fcf5a818ad77d9
              item.count.text = back ? "" : search ? Manager.SearchDescription(board.Item) : L10n.Format("Menu", "select.folderSongs", folder.SongCount, folder.ServerName);
              if (!back)
 diff --git a/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Drawing.cs b/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Drawing.cs
-index 39c75043c1284231b31612cf2dbe6d255ed9cc8a..9afa2eedc747cd4156bc24b1614f29fdaa29675a 100644
+index 39c75043..9afa2eed 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Drawing.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Drawing.cs
 @@ -85,6 +85,25 @@ void DrawBoard(Board board, bool focused, double now)
@@ -2678,7 +2834,7 @@ index 39c75043c1284231b31612cf2dbe6d255ed9cc8a..9afa2eedc747cd4156bc24b1614f29fd
  
          void DrawScoreRank(Board board, float p, float fade)
 diff --git a/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.cs b/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.cs
-index c9672b2a92f236d4ffe7f1dd4aeb2e601f98adae..35e365d8905efcc28cb7326c0d90ccfc2bf8980f 100644
+index c9672b2a..35e365d8 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.cs
 @@ -91,6 +91,8 @@ sealed class Slot
@@ -2718,7 +2874,7 @@ index c9672b2a92f236d4ffe7f1dd4aeb2e601f98adae..35e365d8905efcc28cb7326c0d90ccfc
  
          void PlaceDons()
 diff --git a/Assets/OurTaiko/Runtime/Scenes/SongSelectView.cs b/Assets/OurTaiko/Runtime/Scenes/SongSelectView.cs
-index 1bba7eba9599fbfaa63a69ab6c826cd0c074660c..3b4583616a392a41d519bac745ee19aa3d5d8a87 100644
+index 1bba7eba..3b458361 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/SongSelectView.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/SongSelectView.cs
 @@ -49,8 +49,9 @@ public sealed class CourseCardView
@@ -2733,7 +2889,7 @@ index 1bba7eba9599fbfaa63a69ab6c826cd0c074660c..3b4583616a392a41d519bac745ee19aa
      }
  }
 diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
-index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290c098ac80 100644
+index 5dcf30ae..5d45a19a 100644
 --- a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
 +++ b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
 @@ -16,6 +16,8 @@ public sealed class SettingRow
@@ -2832,10 +2988,29 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
                          GeneralSettings.LanguageNames,
                          s => Array.IndexOf(GeneralSettings.Languages, s.general.Language),
                          (s, i) => s.general.language = GeneralSettings.Languages[i], list: true)),
-@@ -249,12 +255,25 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
-             new SettingPage("display", () => T("display.title"), () => T("display.subtitle"), _ => new[]
+@@ -223,10 +229,10 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+                     SettingRow.Toggle("input-log", T("general.inputLog"), T("general.inputLogDesc"),
+                         s => s.general.inputLog, (s, on) => s.general.inputLog = on)),
+             }),
+-            new SettingPage("controls", () => T("controls.title"), () => T("controls.subtitle"), _ => new[]
++            new SettingPage("controls", () => T("controls.title"), () => T("controls.subtitle"), settings => new[]
              {
-                 new SettingGroup(T("display.group.rendering"), Rendering(platform).ToArray()),
+-                new SettingGroup(T("controls.group.p1Drum"), Seat(0)),
+-                new SettingGroup(T("controls.group.p2Drum"), Seat(1)),
++                new SettingGroup(T("controls.group.p1Drum"), Seat(0).Concat(AutoRollRows(0, settings.play)).ToArray()),
++                new SettingGroup(T("controls.group.p2Drum"), Seat(1).Concat(AutoRollRows(1, settings.play)).ToArray()),
+                 new SettingGroup(T("controls.group.menus"), KeyboardBindings.SettingsOrder.Where(k => !k.IsDrum()).Select(SettingRow.Keys).ToArray()),
+             }),
+             new SettingPage("play", () => T("play.title"), () => T("play.subtitle"), settings => new[]
+@@ -246,15 +252,28 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+                     SettingRow.Toggle("practice-timing-review", T("play.practiceReview"), T("play.practiceReviewDesc"),
+                         s => s.play.practiceTimingReview, (s, on) => s.play.practiceTimingReview = on)),
+             }),
+-            new SettingPage("display", () => T("display.title"), () => T("display.subtitle"), _ => new[]
++            new SettingPage("display", () => T("display.title"), () => T("display.subtitle"), settings => new[]
+             {
+-                new SettingGroup(T("display.group.rendering"), Rendering(platform).ToArray()),
++                new SettingGroup(T("display.group.rendering"), Rendering(platform, settings.display).ToArray()),
 +                new SettingGroup("BPM",
 +                    SettingRow.Toggle("show-bpm", "Show BPM",
 +                        "Draws the chart's BPM as a small number: on every song board in the list, on the difficulty panel, and at the bottom right while playing.",
@@ -2858,9 +3033,12 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
              }),
              new SettingPage("sound", () => T("sound.title"), () => T("sound.subtitle"), s => Sound(platform, s.audio.Backend, s.audio.linuxAlsaDevice), audioOutput: true),
              new SettingPage("accounts", () => T("accounts.title"), () => T("accounts.subtitle"), _ => new[]
-@@ -269,6 +288,18 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+@@ -267,8 +286,23 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+             }),
+         };
  
-         static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
+-        static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
++        static IEnumerable<SettingRow> Rendering(SoundPlatform platform, DisplaySettings display)
          {
 +            // The window rows are for the players that own a window; mobile ignores them.
 +            if (platform == SoundPlatform.Desktop || platform == SoundPlatform.Windows)
@@ -2869,15 +3047,18 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
 +                    "Full Screen fills the display; Window runs in a 16:9 window at the size below.",
 +                    new[] { "Full Screen", "Window" },
 +                    s => s.display.windowed ? 1 : 0, (s, i) => s.display.windowed = i == 1);
-+                yield return SettingRow.Choice("window-size", "Window Size",
-+                    "The window's size while Window Mode is Window. Every choice is 16:9.",
-+                    new[] { "1280 × 720", "1600 × 900", "1920 × 1080", "2560 × 1440" },
-+                    s => s.display.WindowSize, (s, i) => s.display.windowSize = i);
++                // Only while the game is a window: full screen has no size to pick, and the four
++                // chips already reach the row's right side (a fifth ran into the row's label).
++                if (display.windowed)
++                    yield return SettingRow.Choice("window-size", "Window Size",
++                        "The window's size while Window Mode is Window. Every choice is 16:9.",
++                        new[] { "1280 × 720", "1600 × 900", "1920 × 1080", "2560 × 1440" },
++                        s => s.display.WindowSize, (s, i) => s.display.windowSize = i);
 +            }
              yield return SettingRow.Choice("frame-rate", T("display.frameRate"), T("display.frameRateDesc"),
                  new[] { "120", "60", T("display.unlimited") },
                  s => Array.IndexOf(DisplaySettings.FrameRates, s.display.targetFrameRate),
-@@ -277,6 +308,9 @@ static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
+@@ -277,6 +311,9 @@ static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
              if (platform != SoundPlatform.Android && platform != SoundPlatform.IOS)
                  yield return SettingRow.Toggle("vsync", T("display.vsync"), T("display.vsyncDesc"),
                      s => s.display.vSync, (s, on) => s.display.vSync = on);
@@ -2887,7 +3068,27 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
              yield return SettingRow.Toggle("chara-3d", T("display.chara3D"), T("display.chara3DDesc"),
                  s => s.display.chara3D, (s, on) => s.display.chara3D = on);
          }
-@@ -324,7 +358,7 @@ static SettingRow[] Account(int seat)
+@@ -318,13 +355,27 @@ static SettingRow[] Timing(GameSettings settings)
+ 
+         static SettingRow[] Seat(int seat) => KeyboardBindings.SettingsOrder.Where(k => k.IsDrum() && k.Seat() == seat).Select(SettingRow.Keys).ToArray();
+ 
++        // 自动连打: the switch at the end of a drum's keys, one per seat so 1P and 2P can differ, and
++        // while it is on the speed row under it (低 / 中 / 高).
++        static IEnumerable<SettingRow> AutoRollRows(int seat, PlaySettings play)
++        {
++            yield return SettingRow.Toggle("auto-roll-" + seat, "Auto Roll",
++                "While playing, this drum strikes balloons and drumrolls by itself. Normal notes are still yours.",
++                s => s.play.AutoRoll(seat), (s, on) => { if (seat == 0) s.play.autoRollP1 = on; else s.play.autoRollP2 = on; });
++            if (!play.AutoRoll(seat)) yield break;
++            yield return SettingRow.Choice("auto-roll-level-" + seat, "Auto Roll Level",
++                "How fast the drum strikes the long notes while Auto Roll is on.",
++                new[] { "Low", "Medium", "High" },
++                s => s.play.AutoRollLevel(seat), (s, i) => s.play.SetAutoRollLevel(seat, i));
++        }
++
+         // The username is saved; the password signs in as soon as it is entered and is not saved.
+         static SettingRow[] Account(int seat)
+         {
              string player = (seat + 1) + "P";
              return new[]
              {
@@ -2896,7 +3097,7 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
                      s => seat == 0 ? s.accounts.p1Username : s.accounts.p2Username,
                      (s, text) => { if (seat == 0) s.accounts.p1Username = text.Trim(); else s.accounts.p2Username = text.Trim(); }),
                  SettingRow.Password(SignIn + seat, T("accounts.password"), T("accounts.passwordDesc", player)),
-@@ -334,7 +368,7 @@ static SettingRow[] Account(int seat)
+@@ -334,7 +385,7 @@ static SettingRow[] Account(int seat)
          }
  
          static SettingRow Volume(string id, string label, string description, Func<SoundVolumes, float> get, Action<SoundVolumes, float> set)
@@ -2905,7 +3106,7 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
                  s => Mathf.Clamp(Mathf.RoundToInt(get(s.audio.volume) * 100 / 5f) * 5, 0, 200), (s, v) => set(s.audio.volume, v / 100f),
                  v => v + "%", 0, 200, slider: true, stepText: "5%");
  
-@@ -357,11 +391,14 @@ static SettingRow Milliseconds(string id, string label, string description, int
+@@ -357,11 +408,14 @@ static SettingRow Milliseconds(string id, string label, string description, int
          static SettingRow DeviceToggle(string id, string label, string description, Func<AudioOptions, bool> get, Action<AudioOptions, bool> set)
              => SettingRow.Toggle(id, label, description, s => get(s.audio), (s, v) => set(s.audio, v)).OnClose();
  
@@ -2924,7 +3125,7 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
  
          // BassSimple's card on Linux. A saved card that is not connected stays selected, and saved.
          static SettingRow LinuxAlsaDevice(string saved)
-@@ -419,7 +456,7 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -419,7 +473,7 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
                  SettingRow.Choice("backend", T("sound.backend"), T("sound.backendDesc"),
                      Array.ConvertAll(backends, b => b == AudioBackend.Automatic ? T("sound.automatic") : b.ToString()),
                      s => Array.IndexOf(backends, s.audio.backend), (s, i) => s.audio.backend = backends[i],
@@ -2933,7 +3134,7 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
              };
              // A backend this platform does not offer (a Windows settings file opened on a Mac) is shown
              // as Automatic by the row above, and AudioEngine falls back the same way; show its rows.
-@@ -429,12 +466,12 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -429,12 +483,12 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
              if (platform == SoundPlatform.Linux) output.Add(LinuxAlsaDevice(linuxAlsaDevice));
              if (selected == AudioBackend.BassSimple)
              {
@@ -2952,7 +3153,7 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
                  if (platform == SoundPlatform.Android)
                      output.Add(DeviceToggle("android-aaudio", T("sound.aaudio"), T("sound.aaudioDesc"), a => a.androidAAudio, (a, v) => a.androidAAudio = v));
              }
-@@ -466,9 +503,9 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -466,9 +520,9 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
                  new[] { T("sound.automatic"), T("sound.clock.heard"), T("sound.clock.sent") }, s => (int)s.audio.Clock, (s, i) => s.audio.clock = (AudioClock)i,
                  list: true, notes: new[]
                  {
@@ -2966,7 +3167,7 @@ index 5dcf30ae1424c41ca19d8641306d2f10413f9173..5b1735997e7b462ea578797943ac6290
              return new[] { volumes, new SettingGroup(T("sound.group.output"), output.ToArray()), new SettingGroup(T("sound.group.timing"), clock) };
          }
 diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsNavigator.cs b/Assets/OurTaiko/Runtime/Settings/SettingsNavigator.cs
-index 97aef182c157d06f2f8be78637f2bd973d48a6e6..11586475fd3d03d4254d91db9550154b419aac52 100644
+index 97aef182..11586475 100644
 --- a/Assets/OurTaiko/Runtime/Settings/SettingsNavigator.cs
 +++ b/Assets/OurTaiko/Runtime/Settings/SettingsNavigator.cs
 @@ -52,8 +52,8 @@ List<SettingPage> VisiblePages() => AllPages.Where(p =>
@@ -2981,7 +3182,7 @@ index 97aef182c157d06f2f8be78637f2bd973d48a6e6..11586475fd3d03d4254d91db9550154b
          public IReadOnlyList<string> SheetNotes => Row?.Kind == SettingKind.Keys ? Array.Empty<string>() : Row?.OptionNotes ?? Array.Empty<string>();
  
 diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsOverlay.cs b/Assets/OurTaiko/Runtime/Settings/SettingsOverlay.cs
-index 22edacb1065ae3835562d3927be787b718aeae87..68039a991ce65d05c4df6f8861d091fab66cd44f 100644
+index 22edacb1..68039a99 100644
 --- a/Assets/OurTaiko/Runtime/Settings/SettingsOverlay.cs
 +++ b/Assets/OurTaiko/Runtime/Settings/SettingsOverlay.cs
 @@ -148,11 +148,11 @@ void Refresh()
@@ -3050,7 +3251,7 @@ index 22edacb1065ae3835562d3927be787b718aeae87..68039a991ce65d05c4df6f8861d091fa
              ShowAccounts();
              Refresh();
 diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsOverlayView.cs b/Assets/OurTaiko/Runtime/Settings/SettingsOverlayView.cs
-index 26932a2963968d322fd91f901c6040180550e097..c0358cd54358e5dfcaaa09ed057b962646b98256 100644
+index 26932a29..c0358cd5 100644
 --- a/Assets/OurTaiko/Runtime/Settings/SettingsOverlayView.cs
 +++ b/Assets/OurTaiko/Runtime/Settings/SettingsOverlayView.cs
 @@ -41,7 +41,9 @@ public sealed class SettingsOverlayView : MonoBehaviour
@@ -3214,7 +3415,7 @@ index 26932a2963968d322fd91f901c6040180550e097..c0358cd54358e5dfcaaa09ed057b9626
                  }
 diff --git a/Assets/OurTaiko/Tests/EditMode/FlyingNoteDrawTests.cs b/Assets/OurTaiko/Tests/EditMode/FlyingNoteDrawTests.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..7482c21dc5e726f10f1120e0d1564856e0a33fef
+index 00000000..7482c21d
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/EditMode/FlyingNoteDrawTests.cs
 @@ -0,0 +1,42 @@
@@ -3262,7 +3463,7 @@ index 0000000000000000000000000000000000000000..7482c21dc5e726f10f1120e0d1564856
 +}
 diff --git a/Assets/OurTaiko/Tests/EditMode/FlyingNoteDrawTests.cs.meta b/Assets/OurTaiko/Tests/EditMode/FlyingNoteDrawTests.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..6f35e60f6203b52d7c43e786fe05643cd7b58eca
+index 00000000..6f35e60f
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/EditMode/FlyingNoteDrawTests.cs.meta
 @@ -0,0 +1,2 @@
@@ -3270,7 +3471,7 @@ index 0000000000000000000000000000000000000000..6f35e60f6203b52d7c43e786fe05643c
 +guid: 7b2bc9e7f2d84f0b9e2b5c6a1d3f4e8a
 diff --git a/Assets/OurTaiko/Tests/EditMode/GamePathsTests.cs b/Assets/OurTaiko/Tests/EditMode/GamePathsTests.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d9cbd1a503b5620db77774114df268e0684dd14a
+index 00000000..d9cbd1a5
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/EditMode/GamePathsTests.cs
 @@ -0,0 +1,37 @@
@@ -3313,7 +3514,7 @@ index 0000000000000000000000000000000000000000..d9cbd1a503b5620db77774114df268e0
 +}
 diff --git a/Assets/OurTaiko/Tests/EditMode/GamePathsTests.cs.meta b/Assets/OurTaiko/Tests/EditMode/GamePathsTests.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..4e88931a33f772b0f27ac045f0b63926db4242cb
+index 00000000..4e88931a
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/EditMode/GamePathsTests.cs.meta
 @@ -0,0 +1,2 @@
@@ -3322,7 +3523,7 @@ index 0000000000000000000000000000000000000000..4e88931a33f772b0f27ac045f0b63926
 \ No newline at end of file
 diff --git a/Assets/OurTaiko/Tests/EditMode/MacPlayerDataTests.cs b/Assets/OurTaiko/Tests/EditMode/MacPlayerDataTests.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c276980da7ea2fe1f19938aa7ac471a81ebafc10
+index 00000000..c276980d
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/EditMode/MacPlayerDataTests.cs
 @@ -0,0 +1,78 @@
@@ -3406,7 +3607,7 @@ index 0000000000000000000000000000000000000000..c276980da7ea2fe1f19938aa7ac471a8
 +}
 diff --git a/Assets/OurTaiko/Tests/EditMode/MacPlayerDataTests.cs.meta b/Assets/OurTaiko/Tests/EditMode/MacPlayerDataTests.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..4980a184097dcafa9032ddc0970fd060d25bc3a3
+index 00000000..4980a184
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/EditMode/MacPlayerDataTests.cs.meta
 @@ -0,0 +1,2 @@
@@ -3415,7 +3616,7 @@ index 0000000000000000000000000000000000000000..4980a184097dcafa9032ddc0970fd060
 \ No newline at end of file
 diff --git a/Assets/OurTaiko/Tests/EditMode/UiTextTests.cs b/Assets/OurTaiko/Tests/EditMode/UiTextTests.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8d4423b3186720fbddef0e5fa1e3638b884b54f8
+index 00000000..8d4423b3
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/EditMode/UiTextTests.cs
 @@ -0,0 +1,41 @@
@@ -3462,7 +3663,7 @@ index 0000000000000000000000000000000000000000..8d4423b3186720fbddef0e5fa1e3638b
 +}
 diff --git a/Assets/OurTaiko/Tests/EditMode/UiTextTests.cs.meta b/Assets/OurTaiko/Tests/EditMode/UiTextTests.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..c6939d3aac6b35538c69fadc5388e90c9c33cdb8
+index 00000000..c6939d3a
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/EditMode/UiTextTests.cs.meta
 @@ -0,0 +1,2 @@
@@ -3471,7 +3672,7 @@ index 0000000000000000000000000000000000000000..c6939d3aac6b35538c69fadc5388e90c
 \ No newline at end of file
 diff --git a/Assets/OurTaiko/Tests/PlayMode/ResultLanguageFlowTests.cs b/Assets/OurTaiko/Tests/PlayMode/ResultLanguageFlowTests.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..1822fb9ddff75e7cc1b1be5973282bd4e7b908f9
+index 00000000..1822fb9d
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/PlayMode/ResultLanguageFlowTests.cs
 @@ -0,0 +1,44 @@
@@ -3521,7 +3722,7 @@ index 0000000000000000000000000000000000000000..1822fb9ddff75e7cc1b1be5973282bd4
 +}
 diff --git a/Assets/OurTaiko/Tests/PlayMode/ResultLanguageFlowTests.cs.meta b/Assets/OurTaiko/Tests/PlayMode/ResultLanguageFlowTests.cs.meta
 new file mode 100644
-index 0000000000000000000000000000000000000000..d9223d66992a6fd2d9be5e03ae474ca9b9e11eb4
+index 00000000..d9223d66
 --- /dev/null
 +++ b/Assets/OurTaiko/Tests/PlayMode/ResultLanguageFlowTests.cs.meta
 @@ -0,0 +1,2 @@
@@ -3529,7 +3730,7 @@ index 0000000000000000000000000000000000000000..d9223d66992a6fd2d9be5e03ae474ca9
 +guid: 0ab29eab53be4abe9b4b82b707b65dfe
 \ No newline at end of file
 diff --git a/Assets/OurTaiko/Tests/PlayMode/SongLanguageFlowTests.cs b/Assets/OurTaiko/Tests/PlayMode/SongLanguageFlowTests.cs
-index f1c8dcc68dd8d8248abbe27952f69abac401c497..d1958c898ada6e92e96f31cdf61dff714f2cae53 100644
+index f1c8dcc6..d1958c89 100644
 --- a/Assets/OurTaiko/Tests/PlayMode/SongLanguageFlowTests.cs
 +++ b/Assets/OurTaiko/Tests/PlayMode/SongLanguageFlowTests.cs
 @@ -17,7 +17,7 @@ public IEnumerator LanguageMenuPersistsAndSongNamesUseTheChosenTranslationThroug

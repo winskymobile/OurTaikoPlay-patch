@@ -8,9 +8,10 @@ feature|3|flying|飞出音符|flying-notes
 feature|4|smooth|音符平滑（Bilinear）|note-filter
 feature|5|window|窗口模式与尺寸|window-mode
 feature|6|pause|暂停菜单设置入口|pause-settings
+feature|7|autoroll|自动连打（气球 / 连打，1P / 2P 各一个开关）|auto-roll
 
 # preset|name|module ids (space separated; presets may name other presets)
-preset|core|macos-data-root interface-language entry-online-text play-text song-select-text result-page dan-page bpm-readout note-filter window-mode pause-settings
+preset|core|macos-data-root interface-language entry-online-text play-text song-select-text result-page dan-page bpm-readout note-filter window-mode pause-settings auto-roll
 preset|full|core flying-notes
 preset|data-only|macos-data-root
 preset|language-only|interface-language
@@ -29,3 +30,4 @@ module|bpm-readout|09-bpm-readout.patch|interface-language|BPM 读数（歌曲�
 module|note-filter|10-note-filter.patch|interface-language|音符平滑（音符图集改用 Bilinear，可在显示设置关闭）
 module|window-mode|11-window-mode.patch||窗口模式（全屏 / 16:9 窗口 1280×720–2560×1440）
 module|pause-settings|12-pause-settings.patch|interface-language|暂停菜单里的「游戏设置」入口
+module|auto-roll|13-auto-roll.patch|interface-language|自动连打（气球 / 连打，1P / 2P 各一个开关，可在按键里开关）

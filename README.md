@@ -1,17 +1,17 @@
 # OurTaikoPlay 补丁包 · play-preferences
 
 给已安装的 **OurTaikoPlay.app**（Unity 6000.6.7f1 / 6000.6.8f1 + Mono 后端）打补丁，
-**不需要 Unity 编辑器**。补丁按模块拆分，可以只装数据目录、只装译文，或加装飞出音符。
+**不需要 Unity 编辑器**。补丁按模块拆分，可以只装数据目录、只装译文，或加装飞出音符、自动连打。
 
 ## 1.0.2-580
 
 当前基线是 `patches/1.0.2-580/`，对应 Nightly 提交 `f0105afae310c48a8aebcc9ed1434f45edcf5912`。模块清单和依赖写在
 `patches/1.0.2-580/manifest.txt`，补丁按清单顺序逐项重放。580 上游新增的浏览器账号授权和平台帧率处理均保留在对应模块中。
 
-- 580 补丁基于 555 的十二个模块，简繁字体、结算和段位切图仍嵌入 `OurTaiko.Runtime.dll`。
+- 580 补丁基于 555 的十二个模块，新增第十三个模块「自动连打」；简繁字体、结算和段位切图仍嵌入 `OurTaiko.Runtime.dll`。
 - BPM 读数可在设置里关闭；飞出音符仍是可选模块。
-- `02-interface-language` 保留浏览器授权流程；`11-window-mode` 保留 580 的移动端帧率逻辑。
-- 全量补丁通过字段布局检查（`MonoBehaviour layout breaks: 0`）；译文表为 466 行，运行时使用 81 个键。
+- `02-interface-language` 保留浏览器授权流程；`11-window-mode` 保留 580 的移动端帧率逻辑，并会跟随窗口自带的缩放 / 全屏按钮更新设置。
+- 全量补丁通过字段布局检查（`MonoBehaviour layout breaks: 0`）；译文表为 470 行，运行时使用 81 个键。
 
 - 韩文已经从 `UiText` 译文表移除；保留日文、简体、繁体三列。
 - 设置页语言行仍按上游提供英 / 日 / 简；繁体译文表保留给已有 `zh_tw` 设置和结算测试。
@@ -21,11 +21,40 @@
 - 在线入口仍是 `net.ourtaiko.org` 单点登录与整站加载；入口与在线文字模块保持 511 的结构。
 - BPM 读数是可选文字模块，包含在 `core` / `full` 中，可在设置里关闭。
 
-旧版存档仍在仓库根目录：`play-preferences-1.0.2-553.patch`、`play-preferences-1.0.2-531.patch`、
-`play-preferences-1.0.1-524.patch`、`play-preferences-1.0.1-511.patch`、`play-preferences-1.0.1-507.patch`、
-`play-preferences-1.0.1-505.patch`、`play-preferences-1.0.1-480.patch`、`play-preferences.patch`（467 及以前）。
+各版本的合并补丁都在仓库根目录：`play-preferences-1.0.2-580.patch`（当前）、`play-preferences-1.0.2-555.patch`、
+`play-preferences-1.0.2-553.patch`、`play-preferences-1.0.2-531.patch`、`play-preferences-1.0.1-524.patch`、
+`play-preferences-1.0.1-511.patch`、`play-preferences-1.0.1-507.patch`、`play-preferences-1.0.1-505.patch`、
+`play-preferences-1.0.1-480.patch`、`play-preferences.patch`（467 及以前）；对应的模块补丁在 `patches/<版本>/`。
+
+## 一键执行
+
+```bash
+# 重放全部模块 → 编译 → 两道闸门 → 安装（推荐，新会话也从这一条开始）
+tools/apply.sh
+
+# 只编译和检查，不安装
+tools/apply.sh --no-install
+
+# 换预设 / 换个功能组合
+tools/apply.sh --preset core
+tools/apply.sh --with auto-roll
+
+# 看当前装的是原版还是补丁；还原原版
+tools/apply.sh --status
+tools/apply.sh --restore --yes
+```
+
+`apply.sh` 每次都把 `tools/build/source-<版本>` 重置到 `manifest.txt` 的 `base` 提交（脏工作树
+先另存为 `tools/build/source-<版本>.dirty-<时间戳>.patch`），再调用 `patch-app.sh` 重放、编译、
+跑闸门、安装。所以它不会撞上 `the source tree has local changes`，也不需要手工 `git reset`。
+没装过该版本工作树时，它会从 `../OurTaikoPlay` 克隆一份，并顺手把结算 / 段位切图用的 LFS 实体文件检出。
+
+补丁本身声明在 `patches/1.0.2-580/declaration.txt`（`tools/make-declaration.sh` 生成）：app 版本、
+基线提交、每个模块改动的文件与校验和、以及 `tools/` 下每个脚本的用途和调用方式，方便后续会话直接接手。
 
 ## 快速使用
+
+> 下面是可以单独调用的底层命令；日常只需要 `tools/apply.sh`。
 
 ```bash
 # 看当前 app 版本可用的模块
@@ -37,10 +66,10 @@ tools/patch-app.sh --status
 # 还原当前版本的原版 DLL
 tools/patch-app.sh --restore
 
-# 交互选择：列出 1 / 2 / 3，输入序号，可多选；回车等于 1,2
+# 交互选择：列出 1–7 的功能序号，输入序号，可多选；回车等于 1,2
 tools/patch-app.sh
 
-# 功能序号：1 数据目录，2 界面与游戏内文字，3 飞出音符
+# 功能序号：1 数据目录，2 界面与游戏内文字，3 飞出音符，7 自动连打
 tools/patch-app.sh --feature 1,2
 tools/patch-app.sh --feature 1,2,3
 
@@ -74,7 +103,7 @@ tools/patch-app.sh --preset full --no-install --no-fetch
 
 脚本会按 app 的 `CFBundleShortVersionString` 找 `patches/<版本>/`，在清单的基线提交上
 按顺序应用选中的模块，自动补齐依赖，然后编译、过布局 / 译文两道闸门，最后安装并合并
-`settings.json`。没有显式选择时，终端里先列出 6 个功能序号并等待输入，可输入
+`settings.json`。没有显式选择时，终端里先列出 7 个功能序号并等待输入，可输入
 `1,3` 这样的多选；非交互环境默认 `1,2`（相当于 `core`）。
 不传 `--source` 时优先使用 `tools/build/source-<版本>`，避免在 `../OurTaikoPlay`
 的其它分支或未提交改动上误操作。
@@ -89,6 +118,7 @@ tools/patch-app.sh --preset full --no-install --no-fetch
 | 4 | 音符平滑 | `note-filter`（自动补 `interface-language`） |
 | 5 | 窗口模式与尺寸 | `window-mode` |
 | 6 | 暂停菜单设置入口 | `pause-settings`（自动补 `interface-language`） |
+| 7 | 自动连打（气球 / 连打） | `auto-roll`（自动补 `interface-language`） |
 
 `--feature` 与 `--preset`、`--with`、`--without` 可以混用；序号、预设名、模块 id
 都会展开成模块列表，例如：
@@ -113,8 +143,9 @@ tools/patch-app.sh --with flying-notes
 | `flying-notes` | 显示设置新增「飞出音符」（图片 / 精灵）与「飞出数量」（高 / 中 / 低） | `interface-language` |
 | `bpm-readout` | BPM 小字：歌曲板右下角、难度选择页、演奏右下角；可在显示设置关闭 | `interface-language` |
 | `note-filter` | 音符图集改用 Bilinear 采样，消除 Retina 放大时的边缘蠕动；可在显示设置关闭 | `interface-language` |
-| `window-mode` | 显示设置新增「窗口模式」（全屏 / 窗口）与「窗口大小」（1280×720–2560×1440，均 16:9） | 无 |
+| `window-mode` | 显示设置新增「窗口模式」（全屏 / 窗口）；选「窗口」时才出现「窗口大小」（1280×720–2560×1440，均 16:9）；用窗口自带的缩放 / 全屏按钮改变窗口后，设置会跟着更新 | 无 |
 | `pause-settings` | 暂停菜单新增「游戏设置」入口，可直接打开设置面板 | `interface-language` |
+| `auto-roll` | 按键设置里 1P / 2P 各一个「自动连打」开关：自动敲击气球、くす玉与黄条；打开后每个鼓各选低 / 中 / 高三档（30 / 60 / 90 次每秒，界面只显示档位），普通音符不受影响 | `interface-language` |
 
 预设：`core`（除飞出音符外的全部）、`full`（全部）、`data-only`、`language-only`。
 
@@ -133,7 +164,7 @@ tools/patch-app.sh --with flying-notes
 脚本不往 app 里写标记文件，判断依据是 DLL 哈希：
 
 ```bash
-tools/patch-app.sh --status
+tools/apply.sh --status        # 等价于 tools/patch-app.sh --status
 ```
 
 - `state original`：当前 DLL 与 `backup/OurTaiko.Runtime.<版本>.original.dll` 一致，没有补丁。
@@ -143,10 +174,11 @@ tools/patch-app.sh --status
 还原：
 
 ```bash
-tools/patch-app.sh --restore          # 交互确认
-tools/patch-app.sh --restore --yes    # 不询问
+tools/apply.sh --restore         # 交互确认
+tools/apply.sh --restore --yes   # 不询问
 
-# 等价的手工入口
+# 等价的底层入口
+tools/patch-app.sh --restore --yes
 tools/restore.sh
 ```
 
@@ -158,7 +190,7 @@ tools/restore.sh
 - 只还原 DLL。`~/Library/Application Support/OurTaiko/OurTaikoPlay/` 里的数据、`settings.json`
   以及已迁移的 `Songs/` 不会回滚，原有存档保留。
 
-重新打补丁不需要先还原：`patch-app.sh` 每次都从 `manifest.txt` 的 `base` 重新应用模块并编译，
+重新打补丁不需要先还原：`apply.sh` / `patch-app.sh` 每次都从 `manifest.txt` 的 `base` 重新应用模块并编译，
 不会在已打补丁的 DLL 上叠加。
 
 ## 目录
@@ -166,6 +198,7 @@ tools/restore.sh
 ```
 patches/1.0.2-580/                        580 的模块补丁与清单
   manifest.txt                            基线、预设、模块依赖
+  declaration.txt                         补丁声明：模块改动文件、校验和、脚本与入口
   01-macos-data-root.patch                macOS 数据目录
   02-interface-language.patch             界面译文核心
   03-entry-online-text.patch              入口与在线文字
@@ -176,10 +209,12 @@ patches/1.0.2-580/                        580 的模块补丁与清单
   08-flying-notes.patch                   飞出音符（可选）
   09-bpm-readout.patch                    BPM 读数
   10-note-filter.patch                    音符平滑（Bilinear）
-  11-window-mode.patch                    窗口模式与尺寸
+  11-window-mode.patch                    窗口模式与尺寸（跟随窗口按钮同步设置）
   12-pause-settings.patch                 暂停菜单的「游戏设置」入口
-patches/1.0.2-555/                        555 的模块补丁归档
+  13-auto-roll.patch                       自动连打（气球 / 连打，1P / 2P 分开）
+patches/1.0.1-507 … 1.0.2-555/            旧版本的模块补丁归档（每个版本一个目录）
 play-preferences-1.0.2-580.patch          580 的合并补丁（手工重放时用）
+play-preferences-1.0.2-555.patch          555 的合并补丁（存档）
 play-preferences-1.0.2-553.patch          553 的合并补丁（存档）
 play-preferences-1.0.2-531.patch          531 的合并补丁（存档）
 play-preferences-1.0.1-524.patch          524 的合并补丁（存档）
@@ -190,7 +225,9 @@ play-preferences-1.0.1-480.patch          480 存档
 play-preferences.patch                    旧基线补丁（467 及以前）
 FOT-OedKtrStdE.otf                        简繁界面与结算切图字体（构建时嵌入 DLL）
 README.md                                 本文
-tools/patch-app.sh                        选择模块 → 重放 → 编译 → 闸门 → 安装
+tools/apply.sh                            一键：重置工作树 → 重放 → 编译 → 闸门 → 安装
+tools/patch-app.sh                        选择模块 → 重放 → 编译 → 闸门 → 安装（apply.sh 调用）
+tools/make-declaration.sh                 生成 patches/<版本>/declaration.txt
 tools/build-runtime-dll.sh                用 app 自带程序集编译 OurTaiko.Runtime.dll
 tools/make-result-art.py                  生成简繁结算贴图
 tools/make-dan-exam-art.py                生成简繁段位切图
@@ -201,6 +238,7 @@ tools/restore.sh                          还原原版 DLL
 tools/check-layout.sh                     字段布局闸门
 tools/check-translations.py               译文表完整性检查
 tools/fieldcheck/                         字段差分工具源码
+tools/build/                              工作树与编译输出（本机产物，不进仓库）
 backup/                                   原版 DLL 与设置备份（不进仓库）
 ```
 
@@ -225,8 +263,8 @@ tools/install.sh tools/build/1.0.2-580/OurTaiko.Runtime.dll
 官方更新会覆盖 `OurTaiko.Runtime.dll`，补丁随之失效。正常情况：
 
 ```bash
-tools/patch-app.sh --list
-tools/patch-app.sh --preset core --launch
+tools/apply.sh --status      # 看版本与状态
+tools/apply.sh --launch      # 重放 + 编译 + 闸门 + 安装 + 启动
 ```
 
 如果 app 版本还没有对应目录，先从上游建立新的 `patches/<版本>/`。当前 580 的流程是：
@@ -239,10 +277,11 @@ git checkout -B play-preferences-1.0.2-580 f0105afae310c48a8aebcc9ed1434f45edcf5
 git apply --3way ../../../play-preferences-1.0.2-580.patch
 ```
 
-更推荐直接用脚本：它按 manifest 顺序逐个应用，自动补依赖，并在安装前跑布局与译文闸门。
+更推荐直接用脚本：`apply.sh` 会把工作树重置到 `manifest.txt` 的 `base`，按清单顺序逐个应用
+（自动补依赖），并在安装前跑布局与译文闸门：
 
 ```bash
-tools/patch-app.sh --preset full --no-install
+tools/apply.sh --preset full --no-install
 ```
 
 ## 自检

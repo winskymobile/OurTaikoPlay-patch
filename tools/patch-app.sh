@@ -1,6 +1,9 @@
 #!/bin/bash
 # Take OurTaikoPlay from "the app was updated" to "the selected patch modules are installed".
 #
+# Prefer tools/apply.sh, which resets the version worktree first and then calls this script;
+# running this script directly needs a clean source tree (no local changes).
+#
 #   patch-app.sh [--app <bundle>] [--source <tree>] [--patchset <dir>]
 #                [--feature <1,2,3>] [--preset <name>] [--with <ids>] [--without <ids>]
 #                [--patch <file>] [--upstream <ref>] [--launch]

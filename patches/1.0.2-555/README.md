@@ -226,7 +226,7 @@ Assets/OurTaiko/Runtime/Core/UiText.cs
 ## 命令
 
 ```bash
-cd /Users/vincent/Documents/开发/OurTaikoPlay-patch
+# 在补丁仓库根目录执行（下面的路径都是相对仓库根目录）
 
 tools/patch-app.sh --list
 tools/patch-app.sh --preset full

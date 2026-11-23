@@ -1,0 +1,204 @@
+diff --git a/Assets/OurTaiko/Runtime/Core/GameLoop.cs b/Assets/OurTaiko/Runtime/Core/GameLoop.cs
+index c4e6bf4e..c0e3b934 100644
+--- a/Assets/OurTaiko/Runtime/Core/GameLoop.cs
++++ b/Assets/OurTaiko/Runtime/Core/GameLoop.cs
+@@ -21,6 +21,9 @@ void Update()
+         {
+             GameTimeline.UpdateFrame();
+             InputManager.OnPreUpdate();
++            // The window can also be changed from its own zoom / full screen buttons, outside the
++            // settings; this reads it back a few times a second (Settings > Display follows it).
++            DisplaySettings.ReadWindow(Time.unscaledTime);
+         }
+     }
+ }
+diff --git a/Assets/OurTaiko/Runtime/Core/GameSettings.cs b/Assets/OurTaiko/Runtime/Core/GameSettings.cs
+index 96f89211..c33f892f 100644
+--- a/Assets/OurTaiko/Runtime/Core/GameSettings.cs
++++ b/Assets/OurTaiko/Runtime/Core/GameSettings.cs
+@@ -199,6 +199,121 @@ public void Apply()
+             // rate of the display mode it asked for; on iOS Unlimited is the screen's fastest rate.
+             // See DisplayRefreshRate.
+             Application.targetFrameRate = DisplayRefreshRate.Request(targetFrameRate == Unlimited ? 0 : TargetFrameRate, TargetFrameRate);
++            ApplyWindow();
++        }
++
++        // 0: the borderless full-screen window the player ships with. 1: a normal window at
++        // WindowSize, which is what makes the window movable and fit on a shared display.
++        public bool windowed;
++        // All 16:9, so a window fills the 1920x1080 stage exactly and no letterbox bars appear.
++        public static readonly int[] WindowWidths = { 1280, 1600, 1920, 2560 };
++        public static readonly int[] WindowHeights = { 720, 900, 1080, 1440 };
++        public int windowSize = 1;
++        public int WindowSize => Math.Clamp(windowSize, 0, WindowWidths.Length - 1);
++        public int WindowWidth => WindowWidths[WindowSize];
++        public int WindowHeight => WindowHeights[WindowSize];
++        const int WindowSizeTolerance = 12;
++
++        // Applied from Apply() (the settings overlay calls it on every change): only when the mode
++        // or the size really changed, so editing another row never snaps back a window the player
++        // has just moved or resized. They describe the one real window rather than a settings object,
++        // so they are static: SettingManager keeps a fresh clone after every change, and a clone
++        // would otherwise forget what was applied and resize the window again.
++        static bool windowApplied;
++        static bool appliedWindowed;
++        static int appliedWindowSize;
++        // The pixels per point of the last window opened (2 on a Retina Mac), so the window's own
++        // size can be read back in the units the settings use.
++        static int appliedScale = 1;
++        // A window just set from the settings needs a moment to reach its mode and size; the sync
++        // below must not read the old one back in the meantime.
++        static float windowSettledAt;
++
++        int PixelScale => Math.Max(1, appliedScale);
++
++        // The preset the window matches now, or -1 when it is another size.
++        int WindowSizeOnScreen()
++        {
++            int scale = PixelScale;
++            for (int i = 0; i < WindowWidths.Length; i++)
++                if (Math.Abs(Screen.width - WindowWidths[i] * scale) <= WindowSizeTolerance * scale
++                    && Math.Abs(Screen.height - WindowHeights[i] * scale) <= WindowSizeTolerance * scale) return i;
++            return -1;
++        }
++
++        // Follows the window the system put us in: macOS's zoom and full screen buttons change it
++        // without going through Settings. True when the settings moved, so the caller saves them;
++        // the applied fields follow too, so ApplyWindow does not resize a window the player has just
++        // set. Only a standard window counts as windowed: macOS reports its own full screen as
++        // MaximizedWindow, and a native full screen Screen.fullScreen covers.
++        public bool SyncFromWindow()
++        {
++            if (Time.unscaledTime < windowSettledAt) return false;
++            bool actualWindowed = Screen.fullScreenMode == FullScreenMode.Windowed && !Screen.fullScreen;
++            if (actualWindowed != windowed)
++            {
++                windowed = actualWindowed;
++                windowApplied = true; appliedWindowed = actualWindowed;
++                return true;
++            }
++            if (!actualWindowed) return false;
++            int size = WindowSizeOnScreen();
++            if (size < 0 || size == windowSize) return false;
++            windowSize = size;
++            windowApplied = true; appliedWindowSize = size;
++            return true;
++        }
++
++        // Polled by GameLoop a few times a second; SettingManager writes the file only on a change.
++        [NonSerialized] static float nextWindowRead;
++        public static void ReadWindow(float now)
++        {
++            if (now < nextWindowRead || !OwnsWindow) return;
++            nextWindowRead = now + 0.25f;
++            var manager = SettingManager.Instance;
++            if (manager == null || !manager.Settings.display.SyncFromWindow()) return;
++            manager.Set(manager.Settings);
++        }
++
++        static bool OwnsWindow => Application.platform == RuntimePlatform.OSXPlayer
++            || Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.LinuxPlayer;
++
++        void ApplyWindow()
++        {
++            if (!OwnsWindow) return;
++            if (windowApplied && appliedWindowed == windowed && appliedWindowSize == windowSize) return;
++            windowApplied = true;
++            appliedWindowed = windowed;
++            appliedWindowSize = windowSize;
++            windowSettledAt = Time.unscaledTime + 0.6f;
++            if (windowed)
++            {
++                // Unity resolves in pixels while the rows read as points: on a Retina Mac a
++                // 1600x900 window would otherwise be 800x450 points, half the size the row says.
++                // Twice the size on macOS; a display too small for it gets the largest 16:9 that
++                // fits instead of a window hanging off the screen.
++                int scale = Application.platform == RuntimePlatform.OSXPlayer ? 2 : 1;
++                appliedScale = scale;
++                int width = WindowWidth * scale, height = WindowHeight * scale;
++                // Either source may be points or pixels depending on the platform; the larger
++                // one is the display as the window has to fit on it.
++                var display = Display.main;
++                int screenWidth = Math.Max(Screen.currentResolution.width, display != null ? display.systemWidth : 0);
++                int screenHeight = Math.Max(Screen.currentResolution.height, display != null ? display.systemHeight : 0);
++                if (screenWidth > 0 && screenHeight > 0 && (width > screenWidth || height > screenHeight))
++                {
++                    float fit = Math.Min((float)screenWidth / width, (float)screenHeight / height);
++                    width = Mathf.RoundToInt(width * fit);
++                    height = Mathf.RoundToInt(height * fit);
++                }
++                Screen.SetResolution(width, height, FullScreenMode.Windowed);
++                Log.Info("Display", "window " + width + "x" + height + " (" + WindowWidth + "x" + WindowHeight + " pt)");
++            }
++            else
++            {
++                Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, FullScreenMode.FullScreenWindow);
++                Log.Info("Display", "full screen " + Screen.currentResolution.width + "x" + Screen.currentResolution.height);
++            }
+         }
+ 
+         // An unknown value in settings.json falls back to the 120 FPS default. On mobile -1 means
+diff --git a/Assets/OurTaiko/Runtime/Core/UiText.cs b/Assets/OurTaiko/Runtime/Core/UiText.cs
+index 73df08a5..9093f805 100644
+--- a/Assets/OurTaiko/Runtime/Core/UiText.cs
++++ b/Assets/OurTaiko/Runtime/Core/UiText.cs
+@@ -50,6 +50,18 @@ public static class UiText
+                 Row("譜面の BPM を小さな数字で表示します。曲リストの各曲板、難易度選択、演奏中の右下に出ます。",
+                     "以很小的数字显示谱面 BPM：曲目列表的每张歌曲板、难度选择页和游玩时右下角。",
+                     "以很小的數字顯示譜面 BPM：曲目列表的每張歌曲板、難度選擇頁和遊玩時右下角。"),
++            ["Window Mode"] = Row("ウィンドウモード", "窗口模式", "視窗模式"),
++            ["Full Screen"] = Row("全画面", "全屏", "全螢幕"),
++            ["Window"] = Row("ウィンドウ", "窗口", "視窗"),
++            ["Full Screen fills the display; Window runs in a 16:9 window at the size below."] =
++                Row("全画面はディスプレイ全体を使います。ウィンドウは下のサイズで 16:9 の窓になります。",
++                    "全屏使用整个显示器；窗口模式按下方的尺寸开一个 16:9 的窗口。",
++                    "全螢幕使用整個顯示器；視窗模式按下方的尺寸開一個 16:9 的視窗。"),
++            ["Window Size"] = Row("ウィンドウサイズ", "窗口大小", "視窗大小"),
++            ["The window's size while Window Mode is Window. Every choice is 16:9."] =
++                Row("ウィンドウモードのときの大きさです。すべて 16:9 です。",
++                    "窗口模式下的尺寸，全部为 16:9。",
++                    "視窗模式下的尺寸，全部為 16:9。"),
+             ["Smooth Notes"] = Row("音符をなめらかに", "平滑音符", "平滑音符"),
+             ["Bilinear filtering instead of the skin's point sampling: note edges stay steady while the lane moves, at a slightly softer look."] =
+                 Row("スキンの点サンプリングの代わりにバイリニアで描画します。流れる音符の輪郭が安定する代わりに、少しやわらかく見えます。",
+diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
+index e2e1db3e..ef7d1fc3 100644
+--- a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
++++ b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
+@@ -252,9 +252,9 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+                     SettingRow.Toggle("practice-timing-review", T("play.practiceReview"), T("play.practiceReviewDesc"),
+                         s => s.play.practiceTimingReview, (s, on) => s.play.practiceTimingReview = on)),
+             }),
+-            new SettingPage("display", () => T("display.title"), () => T("display.subtitle"), _ => new[]
++            new SettingPage("display", () => T("display.title"), () => T("display.subtitle"), settings => new[]
+             {
+-                new SettingGroup(T("display.group.rendering"), Rendering(platform).ToArray()),
++                new SettingGroup(T("display.group.rendering"), Rendering(platform, settings.display).ToArray()),
+                 new SettingGroup("BPM",
+                     SettingRow.Toggle("show-bpm", "Show BPM",
+                         "Draws the chart's BPM as a small number: on every song board in the list, on the difficulty panel, and at the bottom right while playing.",
+@@ -286,8 +286,23 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+             }),
+         };
+ 
+-        static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
++        static IEnumerable<SettingRow> Rendering(SoundPlatform platform, DisplaySettings display)
+         {
++            // The window rows are for the players that own a window; mobile ignores them.
++            if (platform == SoundPlatform.Desktop || platform == SoundPlatform.Windows)
++            {
++                yield return SettingRow.Choice("window-mode", "Window Mode",
++                    "Full Screen fills the display; Window runs in a 16:9 window at the size below.",
++                    new[] { "Full Screen", "Window" },
++                    s => s.display.windowed ? 1 : 0, (s, i) => s.display.windowed = i == 1);
++                // Only while the game is a window: full screen has no size to pick, and the four
++                // chips already reach the row's right side (a fifth ran into the row's label).
++                if (display.windowed)
++                    yield return SettingRow.Choice("window-size", "Window Size",
++                        "The window's size while Window Mode is Window. Every choice is 16:9.",
++                        new[] { "1280 × 720", "1600 × 900", "1920 × 1080", "2560 × 1440" },
++                        s => s.display.WindowSize, (s, i) => s.display.windowSize = i);
++            }
+             yield return SettingRow.Choice("frame-rate", T("display.frameRate"), T("display.frameRateDesc"),
+                 new[] { "120", "60", T("display.unlimited") },
+                 s => Array.IndexOf(DisplaySettings.FrameRates, s.display.targetFrameRate),

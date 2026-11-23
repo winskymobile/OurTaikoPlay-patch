@@ -1,0 +1,153 @@
+diff --git a/Assets/OurTaiko/Runtime/Core/GameSettings.cs b/Assets/OurTaiko/Runtime/Core/GameSettings.cs
+index c33f892f..e3fdded2 100644
+--- a/Assets/OurTaiko/Runtime/Core/GameSettings.cs
++++ b/Assets/OurTaiko/Runtime/Core/GameSettings.cs
+@@ -157,6 +157,24 @@ public void SetJudgeMs(int window, int ms)
+             else if (window == 1) { judgeOkMs = ms; judgeGoodMs = Math.Min(judgeGoodMs, ms); judgeBadMs = Math.Max(judgeBadMs, ms); }
+             else { judgeBadMs = ms; judgeOkMs = Math.Min(judgeOkMs, ms); judgeGoodMs = Math.Min(judgeGoodMs, judgeOkMs); }
+         }
++
++        // 自动连打: one switch per drum (Settings > Controls, under each drum's keys) and, once it is
++        // on, one of three speeds. While playing, that seat's drum strikes the balloon, kusudama or
++        // drumroll under the cursor by itself (PlaySession.AutoRoll); normal notes stay the player's.
++        public bool autoRollP1, autoRollP2;
++        // Strikes a second: Low, Medium, High, in the speed row's order.
++        public static readonly int[] AutoRollSpeeds = { 30, 60, 90 };
++        public const int AutoRollLevelDefault = 1;
++        public int autoRollLevelP1 = AutoRollLevelDefault, autoRollLevelP2 = AutoRollLevelDefault;
++        public bool AutoRoll(int seat) => seat == 1 ? autoRollP2 : autoRollP1;
++        // 0-2, clamped: an unknown saved value falls back to the nearest speed.
++        public int AutoRollLevel(int seat) => Math.Clamp(seat == 1 ? autoRollLevelP2 : autoRollLevelP1, 0, AutoRollSpeeds.Length - 1);
++        public int AutoRollSpeed(int seat) => AutoRollSpeeds[AutoRollLevel(seat)];
++        public void SetAutoRollLevel(int seat, int level)
++        {
++            level = Math.Clamp(level, 0, AutoRollSpeeds.Length - 1);
++            if (seat == 1) autoRollLevelP2 = level; else autoRollLevelP1 = level;
++        }
+     }
+ 
+     [Serializable]
+diff --git a/Assets/OurTaiko/Runtime/Core/PlaySession.cs b/Assets/OurTaiko/Runtime/Core/PlaySession.cs
+index 547c1465..7474c28e 100644
+--- a/Assets/OurTaiko/Runtime/Core/PlaySession.cs
++++ b/Assets/OurTaiko/Runtime/Core/PlaySession.cs
+@@ -434,6 +434,25 @@ public Judgment Hit(bool ka, double time)
+             return Judgment.None;
+         }
+ 
++        // 自动连打 (Settings > Controls): one don on the balloon, kusudama or drumroll under the cursor,
++        // struck as often as `hitsPerSecond` (the speed row's 30, 60 or 90) allows since the note began,
++        // so a dropped frame catches up instead of losing hits. Normal notes, Ad-Libs and mines are
++        // never touched; `time` is the play clock, as Hit's.
++        public bool AutoRoll(double time, double hitsPerSecond)
++        {
++            if (hitsPerSecond <= 0) return false;
++            double chart = time - JudgeOffset;
++            int roll = HittableLong(false, chart);
++            if (roll < 0) return false;
++            var note = Chart.Notes[roll];
++            if (note.Kind != NoteKind.Balloon && note.Kind != NoteKind.Kusudama && !note.IsDrumroll) return false;
++            int due = (int)((chart - Math.Max(note.Time, practiceStart)) * hitsPerSecond) + 1;
++            // A player's own hits count here too, so mashing faster never stacks with the switch.
++            if (longHits[roll] >= due) return false;
++            HitLong(roll, time);
++            return true;
++        }
++
+         // OpenTaiko's judged-from-nearest notes, the Ad-Lib and the mine: either colour, taken only
+         // within 可 (a press in their 不可 range goes on as if they were not there). As
+         // GetChipToJudgeIgnoringRollBody: the latest past one hides the older notes; a past note
+diff --git a/Assets/OurTaiko/Runtime/Core/UiText.cs b/Assets/OurTaiko/Runtime/Core/UiText.cs
+index 77b1091b..3cc191b6 100644
+--- a/Assets/OurTaiko/Runtime/Core/UiText.cs
++++ b/Assets/OurTaiko/Runtime/Core/UiText.cs
+@@ -582,6 +582,14 @@ public static class UiText
+             ["{0}'s OurTaiko account (sso.ourtaiko.org). Enter the password below to sign in."] = Row("{0} の OurTaiko アカウント（sso.ourtaiko.org）。下のパスワードでサインインします。", "{0} 的 OurTaiko 账号（sso.ourtaiko.org）。在下面输入密码登录。", "{0} 的 OurTaiko 帳號（sso.ourtaiko.org）。在下面輸入密碼登入。"),
+             ["自定义判定 不计成绩"] = Row("カスタム判定・記録なし", "自定义判定 不计成绩", "自訂判定 不計成績"),
+             ["Add a Key"] = Row("キーを追加", "添加按键", "新增按鍵"),
++            ["Auto Roll"] = Row("自動連打", "自动连打", "自動連打"),
++            ["While playing, this drum strikes balloons and drumrolls by itself. Normal notes are still yours."] =
++                Row("演奏中、風船と連打を自動で叩きます。普通の音符は自分で叩きます。",
++                    "游玩时自动敲击气球与连打（黄条）。普通音符仍由自己敲击。",
++                    "遊玩時自動敲擊氣球與連打（黃條）。普通音符仍由自己敲擊。"),
++            ["Auto Roll Level"] = Row("自動連打の速さ", "自动连打档位", "自動連打檔位"),
++            ["How fast the drum strikes the long notes while Auto Roll is on."] =
++                Row("自動連打が長い音符を叩く速さです。", "自动连打敲击长音的速度。", "自動連打敲擊長音的速度。"),
+             ["Reset to Default"] = Row("既定に戻す", "恢复默认", "回復預設"),
+             ["Song Clock"] = Row("楽曲クロック", "歌曲时钟", "歌曲時鐘"),
+             ["Heard"] = Row("再生音基準", "听到的声音", "聽到的聲音"),
+diff --git a/Assets/OurTaiko/Runtime/Play/PlayerLane.cs b/Assets/OurTaiko/Runtime/Play/PlayerLane.cs
+index 494e943b..589fa543 100644
+--- a/Assets/OurTaiko/Runtime/Play/PlayerLane.cs
++++ b/Assets/OurTaiko/Runtime/Play/PlayerLane.cs
+@@ -165,6 +165,7 @@ public void Advance(double time)
+             // Each recorded press is judged at its own time, before the frame's, as the play judged it.
+             if (Replay != null)
+                 while (Replay.TryTake(time, out double at, out bool ka, out bool right)) ReplayHit(ka, right, at);
++            AutoRoll(time);
+             Session.Advance(time, AutoPlay);
+             UpdateBranchLane(time);
+             if (!AutoPlay && Replay == null) HitFirstDrumPress();
+@@ -250,6 +251,23 @@ void HitFirstDrumPress()
+             }
+         }
+ 
++        // 自动连打: while this seat's switch is on (Settings > Controls), its drum strikes the balloon,
++        // kusudama or drumroll under the cursor by itself, at the seat's speed (低 / 中 / 高), with the
++        // drum sound, the flash and a record entry as a press makes. Auto play and a replay strike
++        // their own hits.
++        void AutoRoll(double time)
++        {
++            if (AutoPlay || Replay != null || Session == null || !scene.AcceptsHits) return;
++            var play = SettingManager.EnsureInstance().Settings.play;
++            if (!play.AutoRoll(DrumSeat)) return;
++            if (!Session.AutoRoll(time, play.AutoRollSpeed(DrumSeat))) return;
++            bool right = nextAutoRight;
++            nextAutoRight = !nextAutoRight;
++            PlayDrum(false);
++            Feedback(false, right);
++            Record.Inputs.Add(((time - scene.JudgeOffset) * 1000, Online.PlayRecord.TypeOf(false, right)));
++        }
++
+         void PlayDrum(bool isKa)
+         {
+             var clip = isKa ? Ka : Don;
+diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
+index ef7d1fc3..5d45a19a 100644
+--- a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
++++ b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
+@@ -229,10 +229,10 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+                     SettingRow.Toggle("input-log", T("general.inputLog"), T("general.inputLogDesc"),
+                         s => s.general.inputLog, (s, on) => s.general.inputLog = on)),
+             }),
+-            new SettingPage("controls", () => T("controls.title"), () => T("controls.subtitle"), _ => new[]
++            new SettingPage("controls", () => T("controls.title"), () => T("controls.subtitle"), settings => new[]
+             {
+-                new SettingGroup(T("controls.group.p1Drum"), Seat(0)),
+-                new SettingGroup(T("controls.group.p2Drum"), Seat(1)),
++                new SettingGroup(T("controls.group.p1Drum"), Seat(0).Concat(AutoRollRows(0, settings.play)).ToArray()),
++                new SettingGroup(T("controls.group.p2Drum"), Seat(1).Concat(AutoRollRows(1, settings.play)).ToArray()),
+                 new SettingGroup(T("controls.group.menus"), KeyboardBindings.SettingsOrder.Where(k => !k.IsDrum()).Select(SettingRow.Keys).ToArray()),
+             }),
+             new SettingPage("play", () => T("play.title"), () => T("play.subtitle"), settings => new[]
+@@ -355,6 +355,20 @@ static SettingRow[] Timing(GameSettings settings)
+ 
+         static SettingRow[] Seat(int seat) => KeyboardBindings.SettingsOrder.Where(k => k.IsDrum() && k.Seat() == seat).Select(SettingRow.Keys).ToArray();
+ 
++        // 自动连打: the switch at the end of a drum's keys, one per seat so 1P and 2P can differ, and
++        // while it is on the speed row under it (低 / 中 / 高).
++        static IEnumerable<SettingRow> AutoRollRows(int seat, PlaySettings play)
++        {
++            yield return SettingRow.Toggle("auto-roll-" + seat, "Auto Roll",
++                "While playing, this drum strikes balloons and drumrolls by itself. Normal notes are still yours.",
++                s => s.play.AutoRoll(seat), (s, on) => { if (seat == 0) s.play.autoRollP1 = on; else s.play.autoRollP2 = on; });
++            if (!play.AutoRoll(seat)) yield break;
++            yield return SettingRow.Choice("auto-roll-level-" + seat, "Auto Roll Level",
++                "How fast the drum strikes the long notes while Auto Roll is on.",
++                new[] { "Low", "Medium", "High" },
++                s => s.play.AutoRollLevel(seat), (s, i) => s.play.SetAutoRollLevel(seat, i));
++        }
++
+         // The username is saved; the password signs in as soon as it is entered and is not saved.
+         static SettingRow[] Account(int seat)
+         {

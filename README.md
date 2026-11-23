@@ -3,10 +3,14 @@
 给已安装的 **OurTaikoPlay.app**（Unity 6000.6.7f1 / 6000.6.8f1 + Mono 后端）打补丁，
 **不需要 Unity 编辑器**。补丁按模块拆分，可以只装数据目录、只装译文，或加装飞出音符、自动连打。
 
-## 1.0.2-580
+## 1.0.2-583
 
-当前基线是 `patches/1.0.2-580/`，对应 Nightly 提交 `f0105afae310c48a8aebcc9ed1434f45edcf5912`。模块清单和依赖写在
-`patches/1.0.2-580/manifest.txt`，补丁按清单顺序逐项重放。580 上游新增的浏览器账号授权和平台帧率处理均保留在对应模块中。
+当前基线是 `patches/1.0.2-583/`，对应上游提交 `59f62d3c558286f3ef49356586b340968ac76c8e`（#124）。模块清单和依赖写在
+`patches/1.0.2-583/manifest.txt`，补丁按清单顺序逐项重放。583 上游的场景预设与舞台套装逻辑均保留。
+
+- 全部 13 个模块从 580 重新应用到 583；`09-bpm-readout` 同时保留新版的舞台初始化与采样（舞者由 `StageView` 统一驱动）。
+
+## 1.0.2-580（历史版本）
 
 - 580 补丁基于 555 的十二个模块，新增第十三个模块「自动连打」；简繁字体、结算和段位切图仍嵌入 `OurTaiko.Runtime.dll`。
 - BPM 读数可在设置里关闭；飞出音符仍是可选模块。
@@ -21,7 +25,7 @@
 - 在线入口仍是 `net.ourtaiko.org` 单点登录与整站加载；入口与在线文字模块保持 511 的结构。
 - BPM 读数是可选文字模块，包含在 `core` / `full` 中，可在设置里关闭。
 
-各版本的合并补丁都在仓库根目录：`play-preferences-1.0.2-580.patch`（当前）、`play-preferences-1.0.2-555.patch`、
+各版本的合并补丁都在仓库根目录：`play-preferences-1.0.2-583.patch`（当前）、`play-preferences-1.0.2-580.patch`、`play-preferences-1.0.2-555.patch`、
 `play-preferences-1.0.2-553.patch`、`play-preferences-1.0.2-531.patch`、`play-preferences-1.0.1-524.patch`、
 `play-preferences-1.0.1-511.patch`、`play-preferences-1.0.1-507.patch`、`play-preferences-1.0.1-505.patch`、
 `play-preferences-1.0.1-480.patch`、`play-preferences.patch`（467 及以前）；对应的模块补丁在 `patches/<版本>/`。
@@ -49,7 +53,7 @@ tools/apply.sh --restore --yes
 跑闸门、安装。所以它不会撞上 `the source tree has local changes`，也不需要手工 `git reset`。
 没装过该版本工作树时，它会从 `../OurTaikoPlay` 克隆一份，并顺手把结算 / 段位切图用的 LFS 实体文件检出。
 
-补丁本身声明在 `patches/1.0.2-580/declaration.txt`（`tools/make-declaration.sh` 生成）：app 版本、
+补丁本身声明在 `patches/1.0.2-583/declaration.txt`（`tools/make-declaration.sh` 生成）：app 版本、
 基线提交、每个模块改动的文件与校验和、以及 `tools/` 下每个脚本的用途和调用方式，方便后续会话直接接手。
 
 ## 快速使用
@@ -92,7 +96,7 @@ tools/patch-app.sh --preset core --with flying-notes
 tools/patch-app.sh --preset core --without result-page
 
 # 手工解决冲突后，直接编译当前源码树
-tools/patch-app.sh --source tools/build/source-1.0.2-580 --from-tree
+tools/patch-app.sh --source tools/build/source-1.0.2-583 --from-tree
 
 # 只编译和检查，不安装
 tools/patch-app.sh --preset full --no-install
@@ -196,24 +200,12 @@ tools/restore.sh
 ## 目录
 
 ```
-patches/1.0.2-580/                        580 的模块补丁与清单
-  manifest.txt                            基线、预设、模块依赖
-  declaration.txt                         补丁声明：模块改动文件、校验和、脚本与入口
-  01-macos-data-root.patch                macOS 数据目录
-  02-interface-language.patch             界面译文核心
-  03-entry-online-text.patch              入口与在线文字
-  04-play-text.patch                      演奏与练习文字
-  05-song-select-text.patch               选曲文字
-  06-result-page.patch                    结算页文字与切图
-  07-dan-page.patch                       段位页文字与切图
-  08-flying-notes.patch                   飞出音符（可选）
-  09-bpm-readout.patch                    BPM 读数
-  10-note-filter.patch                    音符平滑（Bilinear）
-  11-window-mode.patch                    窗口模式与尺寸（跟随窗口按钮同步设置）
-  12-pause-settings.patch                 暂停菜单的「游戏设置」入口
-  13-auto-roll.patch                       自动连打（气球 / 连打，1P / 2P 分开）
+patches/1.0.2-583/                        583 的模块补丁、清单与声明
+patches/1.0.2-580/                        580 的历史模块补丁与清单
+  01–13 各模块结构同上；详见对应版本目录的 README.md
 patches/1.0.1-507 … 1.0.2-555/            旧版本的模块补丁归档（每个版本一个目录）
-play-preferences-1.0.2-580.patch          580 的合并补丁（手工重放时用）
+play-preferences-1.0.2-583.patch          583 的合并补丁（手工重放时用）
+play-preferences-1.0.2-580.patch          580 的合并补丁（存档）
 play-preferences-1.0.2-555.patch          555 的合并补丁（存档）
 play-preferences-1.0.2-553.patch          553 的合并补丁（存档）
 play-preferences-1.0.2-531.patch          531 的合并补丁（存档）
@@ -249,10 +241,10 @@ backup/                                   原版 DLL 与设置备份（不进仓
 tools/save-original.sh
 
 # 1) 编译
-tools/build-runtime-dll.sh tools/build/source-1.0.2-580 /Applications/OurTaikoPlay.app tools/build/1.0.2-580
+tools/build-runtime-dll.sh tools/build/source-1.0.2-583 /Applications/OurTaikoPlay.app tools/build/1.0.2-583
 
 # 2) 安装
-tools/install.sh tools/build/1.0.2-580/OurTaiko.Runtime.dll
+tools/install.sh tools/build/1.0.2-583/OurTaiko.Runtime.dll
 ```
 
 安装前会检查 `backup/OurTaiko.Runtime.<版本>.original.dll` 的字段布局；布局不一致会直接
@@ -267,14 +259,14 @@ tools/apply.sh --status      # 看版本与状态
 tools/apply.sh --launch      # 重放 + 编译 + 闸门 + 安装 + 启动
 ```
 
-如果 app 版本还没有对应目录，先从上游建立新的 `patches/<版本>/`。当前 580 的流程是：
+新版本还没有对应目录时，先从其上游基线重放模块。583 的基线与命令如下（供后续版本移植时参考）：
 
 ```bash
-cd tools/build/source-1.0.2-580
-git checkout -B play-preferences-1.0.2-580 f0105afae310c48a8aebcc9ed1434f45edcf5912
+cd tools/build/source-1.0.2-583
+git checkout -B play-preferences-1.0.2-583 59f62d3c558286f3ef49356586b340968ac76c8e
 
 # 逐个应用模块，或直接用合并补丁
-git apply --3way ../../../play-preferences-1.0.2-580.patch
+git apply --3way ../../../play-preferences-1.0.2-583.patch
 ```
 
 更推荐直接用脚本：`apply.sh` 会把工作树重置到 `manifest.txt` 的 `base`，按清单顺序逐个应用
@@ -287,8 +279,8 @@ tools/apply.sh --preset full --no-install
 ## 自检
 
 ```bash
-tools/check-layout.sh backup/OurTaiko.Runtime.1.0.2-580.original.dll tools/build/1.0.2-580/OurTaiko.Runtime.dll
-python3 tools/check-translations.py tools/build/source-1.0.2-580
+tools/check-layout.sh backup/OurTaiko.Runtime.1.0.2-583.original.dll tools/build/1.0.2-583/OurTaiko.Runtime.dll
+python3 tools/check-translations.py tools/build/source-1.0.2-583
 ```
 
 `check-layout.sh` 必须输出 `MonoBehaviour layout breaks: 0`，`check-translations.py` 必须输出

@@ -1,44 +1,43 @@
 #!/bin/bash
-# Keep a copy of the unpatched OurTaiko.Runtime.dll so later checks and restores work.
-# Run this right after installing or updating the app, BEFORE the first patched install.
+# Save each shipped OurTaiko assembly before patching. Run after an app update.
 #
 #   save-original.sh [app] [backup-dir]
 #
-# Safety rules:
-#   * an existing *.original.dll is never overwritten; a differing copy is kept as .pre-<stamp>
-#   * if the app's DLL looks patched (no matching shipped build), the file is only kept as a
-#     .pre-<stamp> snapshot so a real original is never replaced by a patched build
+# Existing originals are never overwritten. A differing installed DLL is kept as a
+# timestamped .pre snapshot so the first unpatched copy remains intact.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 APP=${1:-/Applications/OurTaikoPlay.app}
 BACKUP=${2:-$HERE/../backup}
-DLL="$APP/Contents/Resources/Data/Managed/OurTaiko.Runtime.dll"
+MANAGED="$APP/Contents/Resources/Data/Managed"
 STAMP=$(date +%Y%m%d-%H%M%S)
+VERSION=$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo unknown)
 
-[ -f "$DLL" ] || { echo "no $DLL" >&2; exit 1; }
+[ -d "$MANAGED" ] || { echo "no Managed assemblies in $APP" >&2; exit 1; }
+[ -f "$MANAGED/OurTaiko.Runtime.dll" ] || { echo "no $MANAGED/OurTaiko.Runtime.dll" >&2; exit 1; }
 mkdir -p "$BACKUP"
-NAME=$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo unknown)
-DEST="$BACKUP/OurTaiko.Runtime.$NAME.original.dll"
-HAVE=$(shasum -a 256 "$DLL" | cut -d' ' -f1)
 
-if [ -f "$DEST" ]; then
-  if [ "$HAVE" = "$(shasum -a 256 "$DEST" | cut -d' ' -f1)" ]; then
-    echo "already saved -> $DEST"
-    shasum -a 256 "$DEST"
-    exit 0
+save_one() {
+  local name=$1 src="$MANAGED/OurTaiko.$1.dll" dest="$BACKUP/OurTaiko.$1.$VERSION.original.dll" have keep
+  [ -f "$src" ] || return 0
+  have=$(shasum -a 256 "$src" | cut -d' ' -f1)
+  if [ -f "$dest" ]; then
+    if [ "$have" = "$(shasum -a 256 "$dest" | cut -d' ' -f1)" ]; then
+      echo "already saved -> $dest"
+      shasum -a 256 "$dest"
+      return 0
+    fi
+    keep="$BACKUP/OurTaiko.$name.$VERSION.pre-$STAMP.dll"
+    cp -p "$src" "$keep"
+    echo "kept differing copy -> $keep"
+    echo "existing original untouched -> $dest"
+    shasum -a 256 "$dest"
+    return 0
   fi
-  # Never replace an existing original: keep this copy beside it instead.
-  KEEP="$BACKUP/OurTaiko.Runtime.$NAME.pre-$STAMP.dll"
-  cp -p "$DLL" "$KEEP"
-  echo "kept a differing copy -> $KEEP"
-  echo "existing original untouched -> $DEST"
-  shasum -a 256 "$DEST"
-  echo
-  echo "If the copy above is the real unpatched build, install it with:"
-  echo "  cp -p \"$KEEP\" \"$DEST\""
-  exit 0
-fi
+  cp -p "$src" "$dest"
+  echo "saved original -> $dest"
+  shasum -a 256 "$dest"
+}
 
-cp -p "$DLL" "$DEST"
-echo "saved original -> $DEST"
-shasum -a 256 "$DEST"
+save_one Core
+save_one Runtime

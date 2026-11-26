@@ -1,48 +1,56 @@
 #!/bin/bash
-# Restore an unpatched OurTaiko.Runtime.dll from the backups taken by install.sh.
+# Restore the shipped Runtime and optional Core assemblies for the installed app.
 #
-#   restore.sh [backup-file] [app] [--launch]
-#
-# The app stays closed unless --launch is passed.
+#   restore.sh [--app APP] [--backup DIR] [--launch]
+#   restore.sh <runtime-original.dll> [app] [backup-dir]   (legacy single assembly)
 set -euo pipefail
-
 HERE=$(cd "$(dirname "$0")" && pwd)
+APP=/Applications/OurTaikoPlay.app
+BACKUP=$HERE/../backup
 LAUNCH=0
-ARGS=()
-for arg in "$@"; do
-  case "$arg" in
-    --launch) LAUNCH=1 ;;
-    *) ARGS+=("$arg") ;;
+RUNTIME_FILE=""
+CORE_FILE=""
+POSITIONAL=()
+NAMED=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --core) CORE_FILE=$2; NAMED=1; shift 2 ;;
+    --runtime) RUNTIME_FILE=$2; NAMED=1; shift 2 ;;
+    --app) APP=$2; NAMED=1; shift 2 ;;
+    --backup) BACKUP=$2; NAMED=1; shift 2 ;;
+    --launch) LAUNCH=1; shift ;;
+    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) POSITIONAL+=("$1"); shift ;;
   esac
 done
-APP=${ARGS[1]:-/Applications/OurTaikoPlay.app}
-TARGET="$APP/Contents/Resources/Data/Managed/OurTaiko.Runtime.dll"
-VERSION=$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo "")
-
-FILE=${ARGS[0]:-}
-if [ -z "$FILE" ]; then
-  # Prefer the original of the version installed right now; another version's DLL
-  # has a different layout and must not be copied over it.
-  if [ -n "$VERSION" ] && [ -f "$HERE/../backup/OurTaiko.Runtime.$VERSION.original.dll" ]; then
-    FILE="$HERE/../backup/OurTaiko.Runtime.$VERSION.original.dll"
-  else
-    FILE=$(ls -t "$HERE/../backup"/OurTaiko.Runtime.*.dll 2>/dev/null | grep -v 'pre-' | head -1)
-  fi
+if [ "$NAMED" = 0 ] && [ ${#POSITIONAL[@]} -gt 0 ]; then
+  RUNTIME_FILE=${POSITIONAL[0]}
+  [ ${#POSITIONAL[@]} -lt 2 ] || APP=${POSITIONAL[1]}
+  [ ${#POSITIONAL[@]} -lt 3 ] || BACKUP=${POSITIONAL[2]}
 fi
-[ -f "$FILE" ] || { echo "no backup dll found" >&2; exit 1; }
-case "$(basename "$FILE")" in
-  *".$VERSION.original.dll") ;;
-  *) echo "note: $FILE is not the original saved for $VERSION" >&2 ;;
-esac
+MANAGED="$APP/Contents/Resources/Data/Managed"
+TARGET_RUNTIME="$MANAGED/OurTaiko.Runtime.dll"
+TARGET_CORE="$MANAGED/OurTaiko.Core.dll"
+VERSION=$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo "")
+[ -f "$TARGET_RUNTIME" ] || { echo "no $TARGET_RUNTIME" >&2; exit 1; }
+if [ -z "$RUNTIME_FILE" ]; then RUNTIME_FILE="$BACKUP/OurTaiko.Runtime.$VERSION.original.dll"; fi
+if [ -f "$TARGET_CORE" ] && [ -z "$CORE_FILE" ]; then CORE_FILE="$BACKUP/OurTaiko.Core.$VERSION.original.dll"; fi
+[ -f "$RUNTIME_FILE" ] || { echo "no Runtime backup at $RUNTIME_FILE" >&2; exit 1; }
+if [ -f "$TARGET_CORE" ]; then [ -f "$CORE_FILE" ] || { echo "no Core backup at $CORE_FILE" >&2; exit 1; }; fi
+STAMP=$(date +%Y%m%d-%H%M%S)
 
 osascript -e 'quit app "OurTaikoPlay"' >/dev/null 2>&1 || true
 sleep 2
-if ! cmp -s "$FILE" "$TARGET"; then
-  STAMP=$(date +%Y%m%d-%H%M%S)
-  cp -p "$TARGET" "$HERE/../backup/OurTaiko.Runtime.pre-$STAMP.dll"
-  echo "backed up patched dll -> $HERE/../backup/OurTaiko.Runtime.pre-$STAMP.dll"
+if [ -f "$TARGET_CORE" ] && ! cmp -s "$CORE_FILE" "$TARGET_CORE"; then
+  cp -p "$TARGET_CORE" "$BACKUP/OurTaiko.Core.pre-$STAMP.dll"
+  cp "$CORE_FILE" "$TARGET_CORE"
+  echo "restored Core from $CORE_FILE"
 fi
-cp "$FILE" "$TARGET"
-shasum -a 256 "$TARGET"
-echo "restored from $FILE"
-if [ "$LAUNCH" = "1" ]; then open -a "$APP"; else echo "app stays closed (pass --launch to open it)"; fi
+if ! cmp -s "$RUNTIME_FILE" "$TARGET_RUNTIME"; then
+  cp -p "$TARGET_RUNTIME" "$BACKUP/OurTaiko.Runtime.pre-$STAMP.dll"
+  cp "$RUNTIME_FILE" "$TARGET_RUNTIME"
+  echo "restored Runtime from $RUNTIME_FILE"
+fi
+shasum -a 256 "$TARGET_RUNTIME"
+if [ -f "$TARGET_CORE" ]; then shasum -a 256 "$TARGET_CORE"; fi
+if [ "$LAUNCH" = 1 ]; then open -a "$APP"; else echo "app stays closed (pass --launch to open it)"; fi

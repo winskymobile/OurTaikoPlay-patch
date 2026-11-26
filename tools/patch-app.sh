@@ -116,70 +116,77 @@ step "preflight"
 
 [ -d "$APP" ] || die "no app at $APP"
 DLL="$APP/Contents/Resources/Data/Managed/OurTaiko.Runtime.dll"
+CORE_DLL="$APP/Contents/Resources/Data/Managed/OurTaiko.Core.dll"
 [ -f "$DLL" ] || die "no $DLL"
+HAS_CORE=0
+[ -f "$CORE_DLL" ] && HAS_CORE=1
 VERSION=$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo unknown)
 say "app       $APP ($VERSION)"
 BRANCH="play-preferences-$VERSION"
 
 # --------------------------------------------------------- status / restore
 ORIG="$ROOT/backup/OurTaiko.Runtime.$VERSION.original.dll"
+ORIG_CORE="$ROOT/backup/OurTaiko.Core.$VERSION.original.dll"
 hash_of() { shasum -a 256 "$1" | cut -d' ' -f1; }
 
 print_status() {
-  local have orig_hash patched=0
-  have=$(hash_of "$DLL")
-  say "dll       $DLL"
-  say "sha256    $have"
-  if [ ! -f "$ORIG" ]; then
-    say "original  missing (no backup/OurTaiko.Runtime.$VERSION.original.dll)"
-    say "state     unknown"
-  else
-    orig_hash=$(hash_of "$ORIG")
-    say "original  $ORIG"
-    say "          $orig_hash"
-    if [ "$have" = "$orig_hash" ]; then
-      say "state     original (no patch installed)"
+  local name target original have orig_hash patched=0 unknown=0
+  for name in Core Runtime; do
+    target="$APP/Contents/Resources/Data/Managed/OurTaiko.$name.dll"
+    [ -f "$target" ] || continue
+    if [ "$name" = Core ]; then original=$ORIG_CORE; else original=$ORIG; fi
+    have=$(hash_of "$target")
+    say "$name    $target"
+    say "sha256    $have"
+    if [ ! -f "$original" ]; then
+      say "original  missing ($original)"
+      unknown=1
     else
-      say "state     patched (differs from the original)"
-      patched=1
+      orig_hash=$(hash_of "$original")
+      say "original  $original"
+      say "          $orig_hash"
+      if [ "$have" = "$orig_hash" ]; then say "state     original"; else say "state     patched"; patched=1; fi
     fi
-  fi
-  local built="$ROOT/tools/build/$VERSION/OurTaiko.Runtime.dll"
-  if [ -f "$built" ] && [ "$have" = "$(hash_of "$built")" ]; then
-    say "build     matches tools/build/$VERSION/OurTaiko.Runtime.dll"
-  fi
-  if [ -f "$ROOT/patches/$VERSION/manifest.txt" ]; then
-    say "patches   $ROOT/patches/$VERSION"
-  fi
-  say ""
-  if [ "$patched" = 1 ]; then
-    say "restore   tools/patch-app.sh --restore"
-  fi
+    local built="$ROOT/tools/build/$VERSION/OurTaiko.$name.dll"
+    if [ -f "$built" ] && [ "$have" = "$(hash_of "$built")" ]; then say "build     matches $built"; fi
+  done
+  if [ -f "$ROOT/patches/$VERSION/manifest.txt" ]; then say "patches   $ROOT/patches/$VERSION"; fi
+  [ "$patched" = 0 ] || say "restore   tools/patch-app.sh --restore"
+  [ "$unknown" = 0 ] || say "state     unknown until the original assemblies are saved"
 }
 
 restore_original() {
-  [ -f "$ORIG" ] || die "no saved original for $VERSION at $ORIG"
-  if cmp -s "$ORIG" "$DLL"; then
-    say "already original; nothing to restore"
-    exit 0
-  fi
-  say "restore   $ORIG"
+  [ -f "$ORIG" ] || die "no saved Runtime original for $VERSION at $ORIG"
+  if [ "$HAS_CORE" = 1 ] && [ ! -f "$ORIG_CORE" ]; then die "no saved Core original for $VERSION at $ORIG_CORE"; fi
+  same=1
+  cmp -s "$ORIG" "$DLL" || same=0
+  if [ "$HAS_CORE" = 1 ]; then cmp -s "$ORIG_CORE" "$CORE_DLL" || same=0; fi
+  if [ "$same" = 1 ]; then say "already original; nothing to restore"; exit 0; fi
+  say "restore   original OurTaiko assemblies for $VERSION"
   if [ "$ASSUME_YES" = 0 ]; then
     [ -t 0 ] || die "pass --yes to restore without a prompt"
-    printf 'Replace the installed %s DLL with the original? [y/N] ' "$VERSION"
+    printf 'Replace the installed %s assemblies with the originals? [y/N] ' "$VERSION"
     read -r answer
     case "$answer" in y|Y|yes|YES) ;; *) die "cancelled" ;; esac
   fi
-  local was_open=0
+  local stamp was_open=0
+  stamp=$(date +%Y%m%d-%H%M%S)
   pgrep -f "$APP/Contents/MacOS" >/dev/null 2>&1 && was_open=1
   osascript -e 'quit app "OurTaikoPlay"' >/dev/null 2>&1 || true
   sleep 2
-  cp -p "$DLL" "$ROOT/backup/OurTaiko.Runtime.pre-$(date +%Y%m%d-%H%M%S).dll"
-  cp "$ORIG" "$DLL"
-  say "restored  original $VERSION"
+  if [ "$HAS_CORE" = 1 ] && ! cmp -s "$ORIG_CORE" "$CORE_DLL"; then
+    cp -p "$CORE_DLL" "$ROOT/backup/OurTaiko.Core.pre-$stamp.dll"
+    cp "$ORIG_CORE" "$CORE_DLL"
+    say "restored  Core from $ORIG_CORE"
+  fi
+  if ! cmp -s "$ORIG" "$DLL"; then
+    cp -p "$DLL" "$ROOT/backup/OurTaiko.Runtime.pre-$stamp.dll"
+    cp "$ORIG" "$DLL"
+    say "restored  Runtime from $ORIG"
+  fi
   hash_of "$DLL"
   if [ "$was_open" = 1 ] && pgrep -f "$APP/Contents/MacOS" >/dev/null 2>&1; then
-    say "note: the game was open and did not close; the original applies next launch"
+    say "note: the game was open and did not close; the restored assemblies apply next launch"
   else
     say "app stays closed (pass --launch with the patch command to open it)"
   fi
@@ -419,14 +426,14 @@ else
 fi
 
 # ------------------------------------------------------------------- backup
-step "keep the shipped DLL"
-if [ -f "$ORIG" ]; then
-  say "already kept $ORIG"
-else
+step "keep the shipped assemblies"
+if [ ! -f "$ORIG" ] || { [ "$HAS_CORE" = 1 ] && [ ! -f "$ORIG_CORE" ]; }; then
   "$HERE/save-original.sh" "$APP" "$ROOT/backup"
-  [ -f "$ORIG" ] || ORIG=$(ls -t "$ROOT"/backup/*.original.dll | head -1)
 fi
+[ -f "$ORIG" ] || die "Runtime original was not saved at $ORIG"
+[ "$HAS_CORE" = 0 ] || [ -f "$ORIG_CORE" ] || die "Core original was not saved at $ORIG_CORE"
 say "original  $ORIG"
+[ "$HAS_CORE" = 0 ] || say "original  $ORIG_CORE"
 
 # -------------------------------------------------------------------- apply
 cd "$SRC"
@@ -478,18 +485,28 @@ step "build"
 OUT="$ROOT/tools/build/$VERSION"
 "$HERE/build-runtime-dll.sh" "$SRC" "$APP" "$OUT"
 BUILT="$OUT/OurTaiko.Runtime.dll"
+BUILT_CORE="$OUT/OurTaiko.Core.dll"
+if [ "$HAS_CORE" = 1 ] && [ ! -f "$BUILT_CORE" ]; then die "split-assembly app requires built $BUILT_CORE"; fi
 
 # -------------------------------------------------------------------- gates
 step "gates"
 if ! "$HERE/check-layout.sh" "$ORIG" "$BUILT" > "$TMP/gate.log" 2>&1; then
   tail -8 "$TMP/gate.log"
   say ""
-  say "The layout gate failed. Rebase the patch set onto the commit the app was built from."
-  say "Nothing was installed."
+  say "The Runtime layout gate failed. Nothing was installed."
   exit 1
 fi
 tail -3 "$TMP/gate.log"
-if [ -f "$SRC/Assets/OurTaiko/Runtime/Core/UiText.cs" ]; then
+if [ "$HAS_CORE" = 1 ]; then
+  if ! "$HERE/check-layout.sh" "$ORIG_CORE" "$BUILT_CORE" > "$TMP/core-gate.log" 2>&1; then
+    tail -8 "$TMP/core-gate.log"
+    say ""
+    say "The Core layout gate failed. Nothing was installed."
+    exit 1
+  fi
+  tail -3 "$TMP/core-gate.log"
+fi
+if [ -f "$SRC/Assets/OurTaiko/Runtime/Text/UiText.cs" ] || [ -f "$SRC/Assets/OurTaiko/Runtime/Core/UiText.cs" ]; then
   "$PY" "$HERE/check-translations.py" "$SRC" | tail -2
 else
   say "translations skipped (interface-language not selected)"
@@ -500,7 +517,8 @@ if [ "$DO_INSTALL" = 1 ]; then
   step "install"
   was_open=0
   pgrep -f "$APP/Contents/MacOS" >/dev/null 2>&1 && was_open=1
-  args=("$BUILT" "$APP" "$ROOT/backup")
+  args=(--runtime "$BUILT" --app "$APP" --backup "$ROOT/backup")
+  [ "$HAS_CORE" = 0 ] || args+=(--core "$BUILT_CORE")
   [ "$LAUNCH" = 1 ] && args+=(--launch)
   "$HERE/install.sh" "${args[@]}"
   if [ "$was_open" = 1 ] && pgrep -f "$APP/Contents/MacOS" >/dev/null 2>&1; then
@@ -509,8 +527,10 @@ if [ "$DO_INSTALL" = 1 ]; then
 else
   say ""
   say "built $BUILT (not installed)"
+  [ "$HAS_CORE" = 0 ] || say "built $BUILT_CORE (not installed)"
 fi
 
 step "done"
 say "version  $VERSION"
-say "dll      $(shasum -a 256 "$BUILT" | cut -d' ' -f1)"
+say "Runtime  $(shasum -a 256 "$BUILT" | cut -d' ' -f1)"
+[ "$HAS_CORE" = 0 ] || say "Core     $(shasum -a 256 "$BUILT_CORE" | cut -d' ' -f1)"

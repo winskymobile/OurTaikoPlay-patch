@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'OurTaikoPlay')
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', 'build', 'art')
 
-UI = os.path.join(SRC, 'Assets/OurTaiko/Runtime/Core/UiText.cs')
+UI = next((path for path in (os.path.join(SRC, 'Assets/OurTaiko/Runtime/Text/UiText.cs'), os.path.join(SRC, 'Assets/OurTaiko/Runtime/Core/UiText.cs')) if os.path.exists(path)), os.path.join(SRC, 'Assets/OurTaiko/Runtime/Text/UiText.cs'))
 DIFFICULTY = os.path.join(SRC, 'Assets/OurTaiko/Art/result/score/difficulty.png')
 JUDGE = os.path.join(SRC, 'Assets/OurTaiko/Art/result/score/max_combo_ja.png')
 SCORE = os.path.join(SRC, 'Assets/OurTaiko/Art/result/score/score_shinuchi_ja.png')

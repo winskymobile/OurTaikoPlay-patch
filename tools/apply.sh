@@ -2,7 +2,7 @@
 # One entry point: put the patch set for the installed OurTaikoPlay into the app.
 #
 #   tools/apply.sh                     # full preset: clean worktree, replay, build, gates, install
-#   tools/apply.sh --preset core       # everything but flying notes
+#   tools/apply.sh --preset core       # full preset for the installed version
 #   tools/apply.sh --no-install        # build and check only
 #   tools/apply.sh --launch            # install, then start the app
 #   tools/apply.sh --status            # is the installed DLL original or patched?
@@ -28,6 +28,7 @@ LAUNCH=0
 STATUS=0
 RESTORE=0
 ASSUME_YES=0
+FETCH_BASE=1
 EXTRA=()
 
 say() { printf '%s\n' "$*"; }
@@ -46,7 +47,7 @@ while [ $# -gt 0 ]; do
     --status) STATUS=1; shift ;;
     --restore) RESTORE=1; shift ;;
     --yes) ASSUME_YES=1; shift ;;
-    --no-fetch) shift ;;   # always offline: the base commit is already in the tree
+    --no-fetch) FETCH_BASE=0; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown option: $1 (try --help)" ;;
   esac
@@ -84,12 +85,21 @@ if [ ! -d "$TREE/.git" ]; then
   SRC=$ROOT/../OurTaikoPlay
   [ -d "$SRC/.git" ] || die "no worktree at $TREE and no source repo at $SRC"
   say "creating  $TREE from $SRC"
-  git clone -q --no-checkout "$SRC" "$TREE"
+  GIT_LFS_SKIP_SMUDGE=1 git clone -q --no-checkout "$SRC" "$TREE"
   FRESH=1
 fi
 
+SRC=$ROOT/../OurTaikoPlay
+UPSTREAM_URL=$(git -C "$SRC" remote get-url upstream 2>/dev/null || echo https://github.com/OurTaiko/OurTaikoPlay.git)
+git -C "$TREE" remote get-url upstream >/dev/null 2>&1 \
+  || git -C "$TREE" remote add upstream "$UPSTREAM_URL"
+if ! git -C "$TREE" rev-parse --verify "$BASE^{commit}" >/dev/null 2>&1; then
+  [ "$FETCH_BASE" = 1 ] || die "commit $BASE is not in $TREE; rerun without --no-fetch"
+  say "fetch     upstream history needed for $BASE"
+  git -C "$TREE" -c http.proxy= -c https.proxy= -c http.version=HTTP/1.1 fetch upstream main --tags
+fi
 git -C "$TREE" rev-parse --verify "$BASE^{commit}" >/dev/null 2>&1 \
-  || die "commit $BASE is not in $TREE; fetch upstream there first"
+  || die "commit $BASE is not available in $TREE after fetching upstream/main"
 
 if [ "$FRESH" = 0 ] && [ -n "$(git -C "$TREE" status --porcelain)" ]; then
   SAVE=$TREE.dirty-$(date +%Y%m%d-%H%M%S).patch
@@ -102,16 +112,32 @@ if [ "$FRESH" = 0 ] && [ -n "$(git -C "$TREE" status --porcelain)" ]; then
 fi
 # A --no-checkout clone starts with an empty worktree, which would look like thousands of
 # deleted files; this fills it in (and is a no-op for a tree that already sits on the base).
-git -C "$TREE" reset --hard -q "$BASE"
+GIT_LFS_SKIP_SMUDGE=1 git -C "$TREE" reset --hard -q "$BASE"
 git -C "$TREE" clean -fdq
 say "tree      $TREE (reset to $(git -C "$TREE" rev-parse --short "$BASE"))"
 
-# The result / dan art scripts read the real PNGs; a fresh checkout holds LFS pointers unless
-# they are checked out. Missing LFS or a pointer file is not fatal: the build falls back.
+# The result / dan art scripts read real PNGs; checkout only the artwork they consume, and
+# hydrate it from upstream when a fresh tree still has LFS pointer files.
 if git -C "$TREE" lfs version >/dev/null 2>&1; then
-  git -C "$TREE" -c http.proxy= -c https.proxy= lfs checkout -- \
-    Assets/OurTaiko/Art/result Assets/OurTaiko/Art/dan_select \
-    Assets/OurTaiko/Art/dan_result Assets/OurTaiko/Art/game >/dev/null 2>&1 || true
+  LFS_PATHS=(Assets/OurTaiko/Art/result Assets/OurTaiko/Art/dan_select \
+    Assets/OurTaiko/Art/dan_result Assets/OurTaiko/Art/game)
+  git -C "$TREE" lfs checkout -- "${LFS_PATHS[@]}" >/dev/null 2>&1 || true
+  POINTER=$(find "$TREE/Assets/OurTaiko/Art/result" "$TREE/Assets/OurTaiko/Art/dan_select" \
+    "$TREE/Assets/OurTaiko/Art/dan_result" "$TREE/Assets/OurTaiko/Art/game" \
+    -type f -name '*.png' -exec grep -l -m1 '^version https://git-lfs.github.com/spec/v1$' {} + 2>/dev/null | head -1 || true)
+  if [ -n "$POINTER" ]; then
+    if [ "$FETCH_BASE" = 1 ]; then
+      say "fetch     LFS artwork used by the patch"
+      env -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy \
+        git -C "$TREE" -c http.proxy= -c https.proxy= lfs pull upstream \
+          --include="Assets/OurTaiko/Art/result/**,Assets/OurTaiko/Art/dan_select/**,Assets/OurTaiko/Art/dan_result/**,Assets/OurTaiko/Art/game/**"
+      git -C "$TREE" lfs checkout -- "${LFS_PATHS[@]}" >/dev/null 2>&1 || true
+      POINTER=$(find "$TREE/Assets/OurTaiko/Art/result" "$TREE/Assets/OurTaiko/Art/dan_select" \
+        "$TREE/Assets/OurTaiko/Art/dan_result" "$TREE/Assets/OurTaiko/Art/game" \
+        -type f -name '*.png' -exec grep -l -m1 '^version https://git-lfs.github.com/spec/v1$' {} + 2>/dev/null | head -1 || true)
+    fi
+    [ -z "$POINTER" ] || die "LFS artwork is missing from the local cache; rerun without --no-fetch"
+  fi
 fi
 
 args=(--app "$APP" --source "$TREE" --patchset "$PATCHSET" --no-fetch)

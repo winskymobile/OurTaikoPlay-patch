@@ -12,7 +12,7 @@ import re
 import sys
 
 src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", "OurTaikoPlay")
-ui = os.path.join(src, "Assets/OurTaiko/Runtime/Core/UiText.cs")
+ui = next((path for path in (os.path.join(src, "Assets/OurTaiko/Runtime/Text/UiText.cs"), os.path.join(src, "Assets/OurTaiko/Runtime/Core/UiText.cs")) if os.path.exists(path)), os.path.join(src, "Assets/OurTaiko/Runtime/Text/UiText.cs"))
 if not os.path.exists(ui):
     sys.exit(f"no UiText.cs under {src}")
 

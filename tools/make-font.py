@@ -35,7 +35,7 @@ VARIANTS = {
     "實": "実", "學": "学", "樂": "楽", "發": "発", "氣": "気", "關": "関",
 }
 
-ui = os.path.join(src, "Assets/OurTaiko/Runtime/Core/UiText.cs")
+ui = next((path for path in (os.path.join(src, "Assets/OurTaiko/Runtime/Text/UiText.cs"), os.path.join(src, "Assets/OurTaiko/Runtime/Core/UiText.cs")) if os.path.exists(path)), os.path.join(src, "Assets/OurTaiko/Runtime/Text/UiText.cs"))
 text = open(ui, encoding="utf-8").read()
 rows = re.findall(r'\["((?:[^"\\]|\\.)*)"\]\s*=\s*Row\(((?:.|\n)*?)\),\n', text)
 chars = set()

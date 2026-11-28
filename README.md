@@ -3,13 +3,21 @@
 给已安装的 **OurTaikoPlay.app**（Unity 6000.6.7f1 / 6000.6.8f1 + Mono 后端）打补丁，
 **不需要 Unity 编辑器**。补丁按版本基线和功能清单重放，编译后运行布局与译文检查。
 
-## 1.0.2-630
+## 1.0.2-637
 
-当前补丁集为 `patches/1.0.2-630/`，基线是上游提交 `8babfa1ed2aa194b04f84c49b80c1929dcd97413`。630 将 `Runtime/Core` 拆成 `OurTaiko.Core.dll`，因此构建、备份、布局校验、安装状态与还原都覆盖 Core / Runtime 两个程序集；UI 翻译与字体放在 Runtime assembly。
+当前补丁集为 `patches/1.0.2-637/`，基线是上游提交 `76df57b436c1a46597c25aedfffe99bb6a881519`。637 保留新版名牌适配、Dom Casual 英文 UI 字体与入口音效修正；补丁已将 633 的完整功能移植到该基线上。630 起 `Runtime/Core` 拆成 `OurTaiko.Core.dll`，因此构建、备份、布局校验、安装状态与还原都覆盖 Core / Runtime 两个程序集；UI 翻译与字体放在 Runtime assembly。
 
 - 完整移植 1.0.2-583 的功能：macOS 数据目录、界面译文、结算 / 段位切图、飞出音符、BPM 读数、音符平滑、窗口模式、暂停菜单设置入口和自动连打。
 - 安装前分别对 Core 与 Runtime 运行 MonoBehaviour 字段布局检查，并校验译文表。
 - 使用 `tools/apply.sh --preset full` 应用、编译、检查并安装；`--no-install` 只构建和检查。
+
+## 1.0.2-633（历史版本）
+
+补丁集位于 `patches/1.0.2-633/`，基线为 `01a36c52e083ac9bf324ef8f47119f7f46dccd3c`；包含新版名牌下载与练习 HUD。
+
+## 1.0.2-630（历史版本）
+
+补丁集位于 `patches/1.0.2-630/`，基线为 `8babfa1ed2aa194b04f84c49b80c1929dcd97413`；为 633 的上游基线之前一个版本。
 
 ## 1.0.2-583（历史版本）
 
@@ -32,7 +40,7 @@
 - 在线入口仍是 `net.ourtaiko.org` 单点登录与整站加载；入口与在线文字模块保持 511 的结构。
 - BPM 读数是可选文字模块，包含在 `core` / `full` 中，可在设置里关闭。
 
-各版本的合并补丁都在仓库根目录：`play-preferences-1.0.2-630.patch`（当前）、`play-preferences-1.0.2-583.patch`、`play-preferences-1.0.2-580.patch`、`play-preferences-1.0.2-555.patch`、
+各版本的合并补丁都在仓库根目录：`play-preferences-1.0.2-637.patch`（当前）、`play-preferences-1.0.2-633.patch`、`play-preferences-1.0.2-630.patch`、`play-preferences-1.0.2-583.patch`、`play-preferences-1.0.2-580.patch`、`play-preferences-1.0.2-555.patch`、
 `play-preferences-1.0.2-553.patch`、`play-preferences-1.0.2-531.patch`、`play-preferences-1.0.1-524.patch`、
 `play-preferences-1.0.1-511.patch`、`play-preferences-1.0.1-507.patch`、`play-preferences-1.0.1-505.patch`、
 `play-preferences-1.0.1-480.patch`、`play-preferences.patch`（467 及以前）；对应的模块补丁在 `patches/<版本>/`。
@@ -60,7 +68,7 @@ tools/apply.sh --restore --yes
 跑闸门、安装。所以它不会撞上 `the source tree has local changes`，也不需要手工 `git reset`。
 没装过该版本工作树时，它会从 `../OurTaikoPlay` 克隆一份，并顺手把结算 / 段位切图用的 LFS 实体文件检出。
 
-补丁本身声明在 `patches/1.0.2-630/declaration.txt`（当前；`tools/make-declaration.sh` 生成）：app 版本、
+补丁本身声明在 `patches/1.0.2-637/declaration.txt`（当前；`tools/make-declaration.sh` 生成）：app 版本、
 基线提交、每个模块改动的文件与校验和、以及 `tools/` 下每个脚本的用途和调用方式，方便后续会话直接接手。
 
 ## 快速使用
@@ -103,7 +111,7 @@ tools/patch-app.sh --preset core --with flying-notes
 tools/patch-app.sh --preset core --without result-page
 
 # 手工解决冲突后，直接编译当前源码树
-tools/patch-app.sh --source tools/build/source-1.0.2-630 --from-tree
+tools/patch-app.sh --source tools/build/source-1.0.2-637 --from-tree
 
 # 只编译和检查，不安装
 tools/patch-app.sh --preset full --no-install
@@ -207,12 +215,16 @@ tools/restore.sh
 ## 目录
 
 ```
-patches/1.0.2-630/                        630 的移植补丁、清单与声明
+patches/1.0.2-637/                        637 的移植补丁、清单与声明
+patches/1.0.2-633/                        633 的历史移植补丁、清单与声明
+patches/1.0.2-630/                        630 的历史移植补丁、清单与声明
 patches/1.0.2-583/                        583 的模块补丁、清单与声明
 patches/1.0.2-580/                        580 的历史模块补丁与清单
   01–13 各模块结构同上；详见对应版本目录的 README.md
 patches/1.0.1-507 … 1.0.2-555/            旧版本的模块补丁归档（每个版本一个目录）
-play-preferences-1.0.2-630.patch          630 的合并补丁（手工重放时用）
+play-preferences-1.0.2-637.patch          637 的合并补丁（手工重放时用）
+play-preferences-1.0.2-633.patch          633 的合并补丁（历史版本）
+play-preferences-1.0.2-630.patch          630 的合并补丁（历史版本）
 play-preferences-1.0.2-583.patch          583 的合并补丁（手工重放时用）
 play-preferences-1.0.2-580.patch          580 的合并补丁（存档）
 play-preferences-1.0.2-555.patch          555 的合并补丁（存档）
@@ -250,10 +262,10 @@ backup/                                   原版 DLL 与设置备份（不进仓
 tools/save-original.sh
 
 # 1) 编译
-tools/build-runtime-dll.sh tools/build/source-1.0.2-630 /Applications/OurTaikoPlay.app tools/build/1.0.2-630
+tools/build-runtime-dll.sh tools/build/source-1.0.2-637 /Applications/OurTaikoPlay.app tools/build/1.0.2-637
 
 # 2) 安装
-tools/install.sh --core tools/build/1.0.2-630/OurTaiko.Core.dll --runtime tools/build/1.0.2-630/OurTaiko.Runtime.dll
+tools/install.sh --core tools/build/1.0.2-637/OurTaiko.Core.dll --runtime tools/build/1.0.2-637/OurTaiko.Runtime.dll
 ```
 
 安装前会分别检查 Runtime 和 Core 的字段布局；布局检查未通过时保持 app 原样。
@@ -287,9 +299,9 @@ tools/apply.sh --preset full --no-install
 ## 自检
 
 ```bash
-tools/check-layout.sh backup/OurTaiko.Core.1.0.2-630.original.dll tools/build/1.0.2-630/OurTaiko.Core.dll
-tools/check-layout.sh backup/OurTaiko.Runtime.1.0.2-630.original.dll tools/build/1.0.2-630/OurTaiko.Runtime.dll
-python3 tools/check-translations.py tools/build/source-1.0.2-630
+tools/check-layout.sh backup/OurTaiko.Core.1.0.2-637.original.dll tools/build/1.0.2-637/OurTaiko.Core.dll
+tools/check-layout.sh backup/OurTaiko.Runtime.1.0.2-637.original.dll tools/build/1.0.2-637/OurTaiko.Runtime.dll
+python3 tools/check-translations.py tools/build/source-1.0.2-637
 ```
 
 `check-layout.sh` 必须输出 `MonoBehaviour layout breaks: 0`，`check-translations.py` 必须输出

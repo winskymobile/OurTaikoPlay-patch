@@ -1,3 +1,294 @@
+diff --git a/Assets/OurTaiko/Localization/Strings/Settings.csv b/Assets/OurTaiko/Localization/Strings/Settings.csv
+index 8f2b6051..8de767bf 100644
+--- a/Assets/OurTaiko/Localization/Strings/Settings.csv
++++ b/Assets/OurTaiko/Localization/Strings/Settings.csv
+@@ -52,6 +52,7 @@ play.group.input,Input,入力,输入,Play group
+ play.group.touch,Touch,タッチ,触屏,Play group
+ play.group.hitFeedback,Hit Feedback,判定表示,击打反馈,Play group
+ play.group.practice,Practice,練習,练习,Play group
++play.group.performance,Performance,パフォーマンス,性能,Play group
+ play.audioOffset,Offset A (Audio),オフセット A（音）,偏移 A（音频）,Row
+ play.audioOffsetDesc,Move the chart relative to the music. Negative: earlier; positive: later.,曲に対して譜面をずらします。マイナスで早く、プラスで遅くなります。,相对音乐移动谱面。负数：提前；正数：推迟。,Offset A description
+ play.judgeOffset,Offset B (Judgment),オフセット B（判定）,偏移 B（判定）,Row
+@@ -72,6 +73,8 @@ play.timingDisplayDesc,"Which hits show how many ms early (blue) or late (red) t
+ play.timingDisplay.goodAndOk,GOOD + OK,良 + 可,良 + 可,Timing Offset option: shown for GOOD and OK
+ play.practiceReview,Practice Timing Review,練習のタイミング確認,练习偏差回顾,Row
+ play.practiceReviewDesc,Show note timing offsets and missed-note marks while browsing a paused or finished practice attempt.,一時停止中や終了後の練習を見返すとき、音符ごとのタイミングと見逃しの印を表示します。,回看暂停或结束的练习时，显示每个音符的偏差和漏打标记。,Practice Timing Review description
++play.performanceOptimizations,Performance Optimizations,パフォーマンス最適化,性能优化,Row
++play.performanceOptimizationsDesc,"Reduce temporary data allocations in practice and Dan play. Changes apply at the next practice attempt or Dan song.",練習と段位演奏の一時データ割り当てを減らします。次の練習開始時または段位の次曲開始時に反映されます。,降低练习与段位演奏中的临时数据分配。设置在下一次练习开始或下一首段位歌曲开始时生效。,Performance Optimizations description
+ display.title,Display,画面,画面,Settings page
+ display.subtitle,Frame rate and background movies,フレームレートと背景ムービー,帧率与背景视频,Display page subtitle
+ display.group.rendering,Rendering,描画,渲染,Display group
+diff --git a/Assets/OurTaiko/Localization/Tables/Settings/Settings Shared Data.asset b/Assets/OurTaiko/Localization/Tables/Settings/Settings Shared Data.asset
+index ca163e8b..aa9af6f1 100644
+--- a/Assets/OurTaiko/Localization/Tables/Settings/Settings Shared Data.asset	
++++ b/Assets/OurTaiko/Localization/Tables/Settings/Settings Shared Data.asset	
+@@ -927,6 +927,18 @@ MonoBehaviour:
+     m_Key: sound.balanceDesc
+     m_Metadata:
+       m_Items: []
++  - m_Id: 3580288042000385
++    m_Key: play.group.performance
++    m_Metadata:
++      m_Items: []
++  - m_Id: 3580288042000386
++    m_Key: play.performanceOptimizations
++    m_Metadata:
++      m_Items: []
++  - m_Id: 3580288042000387
++    m_Key: play.performanceOptimizationsDesc
++    m_Metadata:
++      m_Items: []
+   m_Metadata:
+     m_Items: []
+   m_KeyGenerator:
+diff --git a/Assets/OurTaiko/Localization/Tables/Settings/Settings_en.asset b/Assets/OurTaiko/Localization/Tables/Settings/Settings_en.asset
+index 57c154be..f04cbed1 100644
+--- a/Assets/OurTaiko/Localization/Tables/Settings/Settings_en.asset
++++ b/Assets/OurTaiko/Localization/Tables/Settings/Settings_en.asset
+@@ -15,6 +15,18 @@ MonoBehaviour:
+   m_LocaleId:
+     m_Code: en
+   m_SharedData: {fileID: 11400000, guid: 2a185a638057348dbbad39c7696cb86b, type: 2}
++  - m_Id: 3580288042000385
++    m_Localized: "Performance"
++    m_Metadata:
++      m_Items: []
++  - m_Id: 3580288042000386
++    m_Localized: "Performance Optimizations"
++    m_Metadata:
++      m_Items: []
++  - m_Id: 3580288042000387
++    m_Localized: "Reduce temporary data allocations in practice and Dan play. Changes apply at the next practice attempt or Dan song."
++    m_Metadata:
++      m_Items: []
+   m_Metadata:
+     m_Items: []
+   m_TableData:
+diff --git a/Assets/OurTaiko/Localization/Tables/Settings/Settings_ja.asset b/Assets/OurTaiko/Localization/Tables/Settings/Settings_ja.asset
+index ea982ccf..45a12d6c 100644
+--- a/Assets/OurTaiko/Localization/Tables/Settings/Settings_ja.asset
++++ b/Assets/OurTaiko/Localization/Tables/Settings/Settings_ja.asset
+@@ -15,6 +15,18 @@ MonoBehaviour:
+   m_LocaleId:
+     m_Code: ja
+   m_SharedData: {fileID: 11400000, guid: 2a185a638057348dbbad39c7696cb86b, type: 2}
++  - m_Id: 3580288042000385
++    m_Localized: "パフォーマンス"
++    m_Metadata:
++      m_Items: []
++  - m_Id: 3580288042000386
++    m_Localized: "パフォーマンス最適化"
++    m_Metadata:
++      m_Items: []
++  - m_Id: 3580288042000387
++    m_Localized: "練習と段位演奏の一時データ割り当てを減らします。次の練習開始時または段位の次曲開始時に反映されます。"
++    m_Metadata:
++      m_Items: []
+   m_Metadata:
+     m_Items: []
+   m_TableData:
+diff --git a/Assets/OurTaiko/Localization/Tables/Settings/Settings_zh-Hans.asset b/Assets/OurTaiko/Localization/Tables/Settings/Settings_zh-Hans.asset
+index 5a7e8311..55d0f462 100644
+--- a/Assets/OurTaiko/Localization/Tables/Settings/Settings_zh-Hans.asset
++++ b/Assets/OurTaiko/Localization/Tables/Settings/Settings_zh-Hans.asset
+@@ -15,6 +15,18 @@ MonoBehaviour:
+   m_LocaleId:
+     m_Code: zh-Hans
+   m_SharedData: {fileID: 11400000, guid: 2a185a638057348dbbad39c7696cb86b, type: 2}
++  - m_Id: 3580288042000385
++    m_Localized: "性能"
++    m_Metadata:
++      m_Items: []
++  - m_Id: 3580288042000386
++    m_Localized: "性能优化"
++    m_Metadata:
++      m_Items: []
++  - m_Id: 3580288042000387
++    m_Localized: "降低练习与段位演奏中的临时数据分配。设置在下一次练习开始或下一首段位歌曲开始时生效。"
++    m_Metadata:
++      m_Items: []
+   m_Metadata:
+     m_Items: []
+   m_TableData:
+diff --git a/Assets/OurTaiko/Runtime/Core/DanProgress.cs b/Assets/OurTaiko/Runtime/Core/DanProgress.cs
+index a10d98d1..ed00a82e 100644
+--- a/Assets/OurTaiko/Runtime/Core/DanProgress.cs
++++ b/Assets/OurTaiko/Runtime/Core/DanProgress.cs
+@@ -55,7 +55,26 @@ public sealed class DanProgress
+         public DanSongStats Total => finished.Aggregate(current, (sum, s) => sum + s);
+         public int TotalNotes { get; }
+         public int RemainingNotes { get { var t = Total; return Math.Max(0, TotalNotes - t.Good - t.Ok - t.Bad); } }
++        DanSongStats TotalWithoutAllocation
++        {
++            get
++            {
++                var total = current;
++                for (int i = 0; i < finished.Count; i++) total += finished[i];
++                return total;
++            }
++        }
++        int RemainingNotesWithoutAllocation
++        {
++            get
++            {
++                var total = TotalWithoutAllocation;
++                return Math.Max(0, TotalNotes - total.Good - total.Ok - total.Bad);
++            }
++        }
+         public bool AnyFailed => failed.Any(f => f);
++        // Sampled at each song boundary so the active song's HUD path stays stable.
++        public bool PerformanceOptimizations { get; private set; } = true;
+         // The course is over: its last song ended, or a song ended with an exam failed.
+         public bool IsEnded { get; private set; }
+         public bool IsFailed(int exam) => failed[exam];
+@@ -71,12 +90,24 @@ public DanProgress(DanCourse course, IReadOnlyList<int> songNotes)
+             failed = new bool[course.Exams.Count];
+         }
+ 
++        public void BeginSong(bool performanceOptimizations) => PerformanceOptimizations = performanceOptimizations;
++
+         // Every frame: the current song's counts so far and the course gauge. Returns the exams that
+         // failed just now (a less exam's allowance used up).
+         public IReadOnlyList<int> Update(DanSongStats song, int gauge)
+         {
+             current = song; gaugePercent = gauge;
+-            return Check(songEnded: false, courseEnded: false);
++            var now = new List<int>();
++            Check(false, false, now);
++            return now;
++        }
++
++        // The active HUD only needs to know whether a new exam failed. Avoid materializing the
++        // detailed boundary result list on every frame.
++        public bool UpdateWithoutAlloc(DanSongStats song, int gauge)
++        {
++            current = song; gaugePercent = gauge;
++            return Check(false, false, null);
+         }
+ 
+         // The current song is over: more exams are judged (per-song ones now, course-wide ones at
+@@ -84,7 +115,8 @@ public IReadOnlyList<int> Update(DanSongStats song, int gauge)
+         public IReadOnlyList<int> EndSong()
+         {
+             if (IsEnded) throw new InvalidOperationException("The course is over.");
+-            var now = Check(songEnded: true, courseEnded: IsLastSong);
++            var now = new List<int>();
++            Check(true, IsLastSong, now);
+             IsEnded = IsLastSong || AnyFailed;
+             return now;
+         }
+@@ -97,9 +129,9 @@ public void Next()
+             current = default;
+         }
+ 
+-        List<int> Check(bool songEnded, bool courseEnded)
++        bool Check(bool songEnded, bool courseEnded, List<int> failures)
+         {
+-            var now = new List<int>();
++            bool any = false;
+             for (int i = 0; i < Course.Exams.Count; i++)
+             {
+                 if (failed[i]) continue;
+@@ -107,12 +139,17 @@ List<int> Check(bool songEnded, bool courseEnded)
+                 int song = exam.PerSong ? SongIndex : -1;
+                 if (!(exam.BorderFor(song) is DanBorder border)) continue;
+                 border = exam.Resolve(border, Notes(song));
+-                int value = Value(exam, song);
++                int value = failures == null ? ValueWithoutAllocation(exam, song) : Value(exam, song);
+                 bool atBoundary = exam.PerSong ? songEnded : courseEnded;
+                 bool fail = exam.Range == DanExamRange.Less ? value >= border.Red : atBoundary && value < border.Red;
+-                if (fail) { failed[i] = true; now.Add(i); }
++                if (fail)
++                {
++                    failed[i] = true;
++                    failures?.Add(i);
++                    any = true;
++                }
+             }
+-            return now;
++            return any;
+         }
+ 
+         int Notes(int song) => song < 0 ? TotalNotes : songNotes[song];
+@@ -170,6 +207,77 @@ bool Fill(int song, out int counter, out float progress, out string state, out i
+             return view;
+         }
+ 
++        // Fills one caller-owned live HUD view. All scalar fields and song slots are overwritten so
++        // a reused view is independent of the previous frame and of song-boundary snapshots.
++        public void FillLiveView(int index, bool live, DanExamView view)
++        {
++            if (view == null) throw new ArgumentNullException(nameof(view));
++            var exam = Course.Exams[index];
++            view.HasBorder = false;
++            view.Red = view.Gold = view.Counter = 0;
++            view.Progress = 0;
++            view.BarState = "empty";
++            view.Failed = failed[index];
++            for (int j = 0; j < DanCourse.MaxSongs; j++)
++            {
++                view.SongCounter[j] = 0;
++                view.SongProgress[j] = 0;
++                view.SongState[j] = "empty";
++            }
++
++            int remaining = RemainingNotesWithoutAllocation;
++            bool nearEnd = TotalNotes * 0.10 > remaining;
++            bool justBeforeEnd = TotalNotes * 0.05 > remaining;
++            if (!exam.PerSong)
++            {
++                view.HasBorder = FillSongView(exam, -1, live, nearEnd, justBeforeEnd,
++                    out view.Counter, out view.Progress, out view.BarState, out view.Red, out view.Gold);
++                return;
++            }
++
++            int last = Math.Min(SongIndex, Course.Songs.Count - 1);
++            for (int j = 0; j <= last; j++)
++            {
++                FillSongView(exam, j, live, nearEnd, justBeforeEnd,
++                    out view.SongCounter[j], out view.SongProgress[j], out view.SongState[j], out _, out _);
++            }
++            view.HasBorder = FillSongView(exam, last, live, nearEnd, justBeforeEnd,
++                out view.Counter, out view.Progress, out view.BarState, out view.Red, out view.Gold);
++        }
++
++        bool FillSongView(DanExam exam, int song, bool live, bool nearEnd, bool justBeforeEnd,
++            out int counter, out float progress, out string state, out int red, out int gold)
++        {
++            counter = 0; progress = 0; state = "empty"; red = 0; gold = 0;
++            if (!(exam.BorderFor(song) is DanBorder border)) return false;
++            border = exam.Resolve(border, Notes(song));
++            int value = ValueWithoutAllocation(exam, song);
++            red = border.Red; gold = border.Gold;
++            float fill = border.Red > 0 ? (float)value / border.Red : 0;
++            if (exam.Range == DanExamRange.Less) { fill = 1 - fill; counter = Math.Max(0, border.Red - value); }
++            else counter = Math.Max(0, value);
++            progress = Math.Max(0, Math.Min(1, fill));
++            state = exam.BarState(border, value, live && (song < 0 || song == SongIndex), nearEnd, justBeforeEnd);
++            return true;
++        }
++
++        int ValueWithoutAllocation(DanExam exam, int song)
++        {
++            if (exam.Type == DanExamType.Gauge) return gaugePercent;
++            var stats = song < 0 ? TotalWithoutAllocation : StatsOf(song);
++            switch (exam.Type)
++            {
++                case DanExamType.Good: return stats.Good;
++                case DanExamType.Ok: return stats.Ok;
++                case DanExamType.Bad: return stats.Bad;
++                case DanExamType.Hits: return stats.Good + stats.Ok + stats.Rolls;
++                case DanExamType.Score: return stats.Score;
++                case DanExamType.Combo: return stats.MaxCombo;
++                case DanExamType.Rolls: return stats.Rolls;
++                default: throw new ArgumentOutOfRangeException(nameof(exam));
++            }
++        }
++
+         // 0 failed, 1 red, 2 gold for one exam at the end of the course. A per-song exam takes its
+         // worst song; songs without a border do not count.
+         public int Tier(int index, bool reachedEverySong)
 diff --git a/Assets/OurTaiko/Runtime/Core/GamePaths.cs b/Assets/OurTaiko/Runtime/Core/GamePaths.cs
 index d1128ec5..35c77bed 100644
 --- a/Assets/OurTaiko/Runtime/Core/GamePaths.cs
@@ -181,10 +472,19 @@ index 6d8f8be2..3193e8ff 100644
          // within 可 (a press in their 不可 range goes on as if they were not there). As
          // GetChipToJudgeIgnoringRollBody: the latest past one hides the older notes; a past note
 diff --git a/Assets/OurTaiko/Runtime/Core/PlaySettings.cs b/Assets/OurTaiko/Runtime/Core/PlaySettings.cs
-index e3891751..0681b989 100644
+index e3891751..a23a8900 100644
 --- a/Assets/OurTaiko/Runtime/Core/PlaySettings.cs
 +++ b/Assets/OurTaiko/Runtime/Core/PlaySettings.cs
-@@ -61,5 +61,23 @@ public void SetJudgeMs(int window, int ms)
+@@ -30,6 +30,8 @@ public sealed class PlaySettings
+ #endif
+         // Note offsets and misses when browsing a paused or finished practice attempt.
+         public bool practiceTimingReview = true;
++        // Reduce temporary allocations in practice and Dan play. Sampled when an attempt/song starts.
++        public bool performanceOptimizations = true;
+         // Which pressed judgments show their early/late offset (ms) beside the lane while playing.
+         public TimingDisplay timingDisplay = TimingDisplay.GoodAndOk;
+         public TimingDisplay TimingDisplay => Enum.IsDefined(typeof(TimingDisplay), timingDisplay) ? timingDisplay : TimingDisplay.GoodAndOk;
+@@ -61,5 +63,23 @@ public void SetJudgeMs(int window, int ms)
              else if (window == 1) { judgeOkMs = ms; judgeGoodMs = Math.Min(judgeGoodMs, ms); judgeBadMs = Math.Max(judgeBadMs, ms); }
              else { judgeBadMs = ms; judgeOkMs = Math.Min(judgeOkMs, ms); judgeGoodMs = Math.Min(judgeGoodMs, judgeOkMs); }
          }
@@ -208,6 +508,50 @@ index e3891751..0681b989 100644
 +        }
      }
  }
+diff --git a/Assets/OurTaiko/Runtime/Core/PracticeProgress.cs b/Assets/OurTaiko/Runtime/Core/PracticeProgress.cs
+index b26742ba..af30a021 100644
+--- a/Assets/OurTaiko/Runtime/Core/PracticeProgress.cs
++++ b/Assets/OurTaiko/Runtime/Core/PracticeProgress.cs
+@@ -26,6 +26,8 @@ public void Rewind(double position, double now)
+         public bool Scrolling { get; private set; }
+         public int SpeedTenths { get; private set; } = 10;
+         public double Speed => SpeedTenths / 10.0;
++        // Sampled when the player starts a new attempt; changing settings during playback waits for the next one.
++        public bool PerformanceOptimizations { get; private set; } = true;
+         public double Position { get; private set; }
+         public double Target { get; private set; }
+         public int Measure { get; private set; }
+@@ -37,6 +39,7 @@ public void SetBars(IEnumerable<double> times)
+             bars = times.Distinct().OrderBy(x => x).ToArray();
+             if (bars.Length == 0) bars = new[] { 0.0 };
+         }
++        public void BeginAttempt(bool performanceOptimizations) => PerformanceOptimizations = performanceOptimizations;
+         public void PauseAt(double position, double now)
+         {
+             Position = Target = from = to = position; began = now; Scrolling = false;
+@@ -50,7 +53,21 @@ public void PauseAt(double position, double now)
+         // How far through the song a position is, 0 at the first bar and 1 at `end` (the chart's end).
+         public double Fraction(double position, double end) =>
+             end <= First ? 0 : Math.Max(0, Math.Min(1, (position - First) / (end - First)));
+-        int MeasureAt(double position) => Math.Max(0, Array.FindLastIndex(bars, x => x <= position + 1e-7));
++        int MeasureAt(double position)
++        {
++            if (!PerformanceOptimizations) return MeasureAtLegacy(position);
++
++            double boundary = position + 1e-7;
++            int low = 0, high = bars.Length;
++            while (low < high)
++            {
++                int middle = low + (high - low) / 2;
++                if (bars[middle] <= boundary) low = middle + 1;
++                else high = middle;
++            }
++            return Math.Max(0, low - 1);
++        }
++        int MeasureAtLegacy(double position) => Math.Max(0, Array.FindLastIndex(bars, x => x <= position + 1e-7));
+         public void Move(int direction, double now)
+         {
+             Update(now);
 diff --git a/Assets/OurTaiko/Runtime/Input/GameLoop.cs b/Assets/OurTaiko/Runtime/Input/GameLoop.cs
 index c4e6bf4e..c0e3b934 100644
 --- a/Assets/OurTaiko/Runtime/Input/GameLoop.cs
@@ -258,10 +602,35 @@ index 3db1dd2e..c975bce7 100644
                      {
                          await Client.LoadCatalogAsync(e, cancel);
 diff --git a/Assets/OurTaiko/Runtime/Play/DanPlayScene.cs b/Assets/OurTaiko/Runtime/Play/DanPlayScene.cs
-index bbbd5114..2a4ddb19 100644
+index bbbd5114..80116141 100644
 --- a/Assets/OurTaiko/Runtime/Play/DanPlayScene.cs
 +++ b/Assets/OurTaiko/Runtime/Play/DanPlayScene.cs
-@@ -116,6 +116,10 @@ IEnumerator Start()
+@@ -24,6 +24,15 @@ namespace OurTaiko
+     // delays to the result wait while it is paused.
+     public sealed class DanPlayScene : PlaySceneBase
+     {
++        struct ExamCaptionCache
++        {
++            public bool Initialized, HasBorder;
++            public DanExamType Type;
++            public DanExamRange Range;
++            public int Red;
++            public string Language, Text;
++        }
++
+         public DanPlayView view;
+         [Tooltip("The touch drum; Settings > Play > Enable Drumpad for Single Player Mode turns it on or off.")]
+         public DrumPad drumPad;
+@@ -62,6 +71,8 @@ public sealed class DanPlayScene : PlaySceneBase
+         double movieOffset;
+         readonly List<PlayResult> songResults = new List<PlayResult>();
+         readonly List<Online.PlayRecord> songRecords = new List<Online.PlayRecord>();
++        DanExamView[] liveExamViews;
++        ExamCaptionCache[] examCaptionCache;
+         SceneSwitcher switcher;
+         SongDefinition song;
+         SongInfo displayInfo;
+@@ -116,6 +127,10 @@ IEnumerator Start()
              resultRestart.onClick.AddListener(Restart);
              resultBack.onClick.AddListener(Back);
              pausePanel.SetActive(false); resultPanel.SetActive(false);
@@ -272,7 +641,7 @@ index bbbd5114..2a4ddb19 100644
              if (drumPad != null) drumPad.gameObject.SetActive(playSettings.singlePlayerDrumPad);
              hitAudio.PrepareAudioEffects(balloonPop, kusudamaPop, adLibHit, mineHit, danFailed, fusumaClose, fusumaOpen);
              betweenClip = betweenTimeline != null ? LumenClip.Parse(betweenTimeline.text) : LumenClip.Empty;
-@@ -134,7 +138,7 @@ IEnumerator Start()
+@@ -134,7 +149,7 @@ IEnumerator Start()
              {
                  Log.Exception("Play", error);
                  IsFinished = true; resultPanel.SetActive(true);
@@ -281,7 +650,49 @@ index bbbd5114..2a4ddb19 100644
              }
              if (IsFinished) yield break;
              // The first song's doors and clock start once the curtain has opened, as PlayScene's.
-@@ -336,6 +340,7 @@ void ShowCourse()
+@@ -149,6 +164,8 @@ void BeginSong(int index)
+             SongIndex = index;
+             song = Run.Song(index);
+             var playSettings = SettingManager.EnsureInstance().Settings.play;
++            Progress.BeginSong(playSettings.performanceOptimizations);
++            if (Progress.PerformanceOptimizations) EnsureLiveExamViews();
+             audioOffset = (song.audioOffsetMs + (double)playSettings.audioOffsetMs) / 1000.0;
+             visualOffset = song.visualOffsetMs / 1000.0;
+             var session = new PlaySession(Run.Charts[index], judgeOffset, null, 1, judgeWindows);
+@@ -158,6 +175,8 @@ void BeginSong(int index)
+             Lane.Record.Inputs.Clear();
+             Lane.Record.SetOptions(Lane.Options, session.Chart);
+             Lane.Prepare(session);
++            // The new session and renderer are installed; only then can the completed chart graph go.
++            if (Progress.PerformanceOptimizations && index > 0) Run.Charts[index - 1] = null;
+             Lane.ResetEffects();
+             Lane.ResetBranchLane(0);
+             // YataiDON's end_time: the last note (or roll end) to be judged.
+@@ -219,7 +238,11 @@ void Update()
+             if (!SongEnded)
+             {
+                 songMaxCombo = Math.Max(songMaxCombo, Lane.DisplayCombo);
+-                if (Progress.Update(Stats(), Gauge.Percent).Count > 0) hitAudio.PlayAudioOneShot(danFailed);
++                DanSongStats stats = Stats();
++                bool examFailed = Progress.PerformanceOptimizations
++                    ? Progress.UpdateWithoutAlloc(stats, Gauge.Percent)
++                    : Progress.Update(stats, Gauge.Percent).Count > 0;
++                if (examFailed) hitAudio.PlayAudioOneShot(danFailed);
+                 // YataiDON's end_time: once the last note is judged the song is over for the exams;
+                 // its music plays out before the next one (capped, for a long silent tail).
+                 if (time > lastNoteEnd + Math.Max(0, judgeOffset) + Session.BadWindowMs / 1000) EndSong();
+@@ -265,7 +288,9 @@ void EndSong()
+         {
+             SongEnded = true;
+             songEndedAt = PlayNow;
+-            Progress.Update(Stats(), Gauge.Percent);
++            var stats = Stats();
++            if (Progress.PerformanceOptimizations) Progress.UpdateWithoutAlloc(stats, Gauge.Percent);
++            else Progress.Update(stats, Gauge.Percent);
+             if (Progress.EndSong().Count > 0) hitAudio.PlayAudioOneShot(danFailed);
+             // A failed exam before the last song ends the course with this one; it still plays out.
+             if (Progress.IsEnded && !Progress.IsLastSong) FailedOut = true;
+@@ -336,6 +361,7 @@ void ShowCourse()
              view.frame.sprite = view.frames[Mathf.Clamp(course.Color, 0, view.frames.Length - 1)];
              view.horiName.text = course.Title(language);
              view.horiName.Squeeze(200);
@@ -289,7 +700,7 @@ index bbbd5114..2a4ddb19 100644
              // dan_info.lua: the gauge's border plate overhangs its threshold cell by 24 px.
              var gauge = course.Exams.FirstOrDefault(e => e.Type == DanExamType.Gauge);
              view.gaugePlate.gameObject.SetActive(gauge != null && gauge.Course.Red > 0);
-@@ -347,7 +352,7 @@ void ShowCourse()
+@@ -347,7 +373,7 @@ void ShowCourse()
                  view.gaugePlate.anchoredPosition = new Vector2(Mathf.Max(0, Mathf.Floor((float)(x - 586 + 24) + 0.5f)), view.gaugePlate.anchoredPosition.y);
                  // The cabinet's white strip, centred on that cell over the bar (YataiDON ships it but does not draw it).
                  if (view.gaugeCell != null) view.gaugeCell.anchoredPosition = new Vector2(Mathf.Floor((float)x - 14 + 0.5f), view.gaugeCell.anchoredPosition.y);
@@ -298,17 +709,127 @@ index bbbd5114..2a4ddb19 100644
              }
              view.between.gameObject.SetActive(false);
          }
-@@ -372,8 +377,8 @@ void ShowRow(DanPlayView.ExamRowView row, DanExam exam, DanExamView state)
+@@ -356,29 +382,75 @@ void ShowCourse()
+         void ShowExams()
+         {
+             var exams = Run.Entry.Course.Exams;
++            bool reuse = Progress.PerformanceOptimizations;
++            if (reuse) { EnsureExamCaptionCache(); EnsureLiveExamViews(); }
+             int slot = 0;
+             for (int i = 0; i < exams.Count && slot < view.rows.Length; i++)
+             {
+                 if (exams[i].Type == DanExamType.Gauge) continue;
+-                ShowRow(view.rows[slot++], exams[i], Progress.View(i, !IsFinished));
++                DanExamView state;
++                if (reuse)
++                {
++                    state = liveExamViews[i] ?? (liveExamViews[i] = new DanExamView());
++                    Progress.FillLiveView(i, !IsFinished, state);
++                }
++                else state = Progress.View(i, !IsFinished);
++                int rowIndex = slot++;
++                ShowRow(view.rows[rowIndex], exams[i], state, rowIndex);
+             }
+             for (; slot < view.rows.Length; slot++) view.rows[slot].root.gameObject.SetActive(false);
+         }
+ 
+-        void ShowRow(DanPlayView.ExamRowView row, DanExam exam, DanExamView state)
++        void EnsureLiveExamViews()
++        {
++            int count = Progress.Course.Exams.Count;
++            if (liveExamViews == null || liveExamViews.Length != count) liveExamViews = new DanExamView[count];
++            for (int i = 0; i < count; i++)
++                if (Progress.Course.Exams[i].Type != DanExamType.Gauge && liveExamViews[i] == null)
++                    liveExamViews[i] = new DanExamView();
++        }
++
++        void EnsureExamCaptionCache()
++        {
++            if (examCaptionCache == null || examCaptionCache.Length != view.rows.Length)
++                examCaptionCache = new ExamCaptionCache[view.rows.Length];
++        }
++
++        string ExamCaption(int row, DanExam exam, DanExamView state)
++        {
++            string language = UiText.Language;
++            ref var cache = ref examCaptionCache[row];
++            if (!cache.Initialized || cache.Language != language || cache.HasBorder != state.HasBorder || cache.Type != exam.Type || cache.Range != exam.Range
++                || state.HasBorder && cache.Red != state.Red)
++            {
++                cache.Initialized = true;
++                cache.Language = language;
++                cache.HasBorder = state.HasBorder;
++                cache.Type = exam.Type;
++                cache.Range = exam.Range;
++                cache.Red = state.Red;
++                cache.Text = state.HasBorder ? $"{state.Red} {UiText.InGame(exam.Range == DanExamRange.Less ? "未満" : "以上")}" : "―";
++            }
++            return cache.Text;
++        }
++
++        void ShowRow(DanPlayView.ExamRowView row, DanExam exam, DanExamView state, int rowIndex)
+         {
+             row.root.gameObject.SetActive(true);
+             bool all = !exam.PerSong;
              row.badge.sprite = view.badges[all ? 0 : 1 + Math.Min(SongIndex, 2)];
              row.frameBackAll.enabled = row.frameFrontAll.enabled = all;
              row.overlay1.enabled = row.overlay2.enabled = !all;
 -            row.icon.sprite = view.icons[(int)exam.Type];
 -            row.caption.text = state.HasBorder ? exam.Caption(state.Red) : "―";
 +            row.icon.sprite = DanExamArt.Label((int)exam.Type, true) ?? view.icons[(int)exam.Type];
-+            row.caption.text = state.HasBorder ? $"{state.Red} {UiText.InGame(exam.Range == DanExamRange.Less ? "未満" : "以上")}" : "―";
++            row.caption.text = Progress.PerformanceOptimizations ? ExamCaption(rowIndex, exam, state)
++                : state.HasBorder ? $"{state.Red} {UiText.InGame(exam.Range == DanExamRange.Less ? "未満" : "以上")}" : "―";
              float full = all ? 972 : 648;
              if (state.Failed) Fill(row.bar, row.rainbow, view.barFail, null, full, "fail", false);
              else Fill(row.bar, row.rainbow, BarSprite(state.BarState, false), all ? view.rainbowAll : view.rainbow, full * state.Progress, state.BarState, false);
+             row.failed.enabled = state.Failed;
+-            ShowDigits(row.digits, state.Failed || !state.HasBorder ? "" : state.Counter.ToString(), view.valueDigits, 528, 56, false);
++            if (Progress.PerformanceOptimizations)
++                ShowDigits(row.digits, state.Counter, view.valueDigits, 528, 56, false, !state.Failed && state.HasBorder);
++            else ShowDigits(row.digits, state.Failed || !state.HasBorder ? "" : state.Counter.ToString(), view.valueDigits, 528, 56, false);
+             row.percent.enabled = false;
+             for (int j = 0; j < row.songs.Length; j++)
+             {
+@@ -392,7 +464,9 @@ void ShowRow(DanPlayView.ExamRowView row, DanExam exam, DanExamView state)
+                 sub.chip.sprite = view.songChips[Math.Min(j, view.songChips.Length - 1)];
+                 if (reached) Fill(sub.bar, sub.rainbow, BarSprite(state.SongState[j], true), view.songRainbow, 234 * state.SongProgress[j], state.SongState[j], true);
+                 else { sub.bar.enabled = false; sub.rainbow.enabled = false; }
+-                ShowDigits(sub.digits, reached ? state.SongCounter[j].ToString() : "", view.songDigits, 1478, 20, true);
++                if (Progress.PerformanceOptimizations)
++                    ShowDigits(sub.digits, state.SongCounter[j], view.songDigits, 1478, 20, true, reached);
++                else ShowDigits(sub.digits, reached ? state.SongCounter[j].ToString() : "", view.songDigits, 1478, 20, true);
+             }
+         }
+ 
+@@ -443,6 +517,28 @@ static void ShowDigits(Image[] digits, string value, Sprite[] sprites, float x,
+             }
+         }
+ 
++        static void ShowDigits(Image[] digits, int value, Sprite[] sprites, float x, float margin, bool rightAligned, bool shown)
++        {
++            int length = 0;
++            if (shown)
++            {
++                length = 1;
++                for (int number = value; number >= 10; number /= 10) length++;
++            }
++            int divisor = 1;
++            for (int i = 1; i < length; i++) divisor *= 10;
++            for (int k = 0; k < digits.Length; k++)
++            {
++                bool on = k < length;
++                digits[k].enabled = on;
++                if (!on) continue;
++                digits[k].sprite = sprites[value / divisor % 10];
++                float left = rightAligned ? x - (length - k) * margin : x + k * margin;
++                digits[k].rectTransform.anchoredPosition = new Vector2(left, digits[k].rectTransform.anchoredPosition.y);
++                if (divisor > 1) divisor /= 10;
++            }
++        }
++
+         void ShowBetweenText(string text, string sub)
+         {
+             view.betweenTitle.text = text;
 diff --git a/Assets/OurTaiko/Runtime/Play/LaneSprite.cs b/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
 index d6a281ca..a839b273 100644
 --- a/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
@@ -759,6 +1280,18 @@ index 566a2b78..ccc911cb 100644
              NoteKind kind;
              if ((result == Judgment.Good || result == Judgment.Ok) && note.IsAdLib) kind = hitKa && !AutoPlay ? NoteKind.Ka : NoteKind.Don;
              else if (result == Judgment.Good || result == Judgment.Ok) kind = note.Kind;
+diff --git a/Assets/OurTaiko/Runtime/Play/PracticeMode.cs b/Assets/OurTaiko/Runtime/Play/PracticeMode.cs
+index 56d46730..8b073989 100644
+--- a/Assets/OurTaiko/Runtime/Play/PracticeMode.cs
++++ b/Assets/OurTaiko/Runtime/Play/PracticeMode.cs
+@@ -220,6 +220,7 @@ void Preview(double position)
+         }
+         void ResetAttempt(double position)
+         {
++            Progress.BeginAttempt(SettingManager.EnsureInstance().Settings.play.performanceOptimizations);
+             scene.Session = SessionAt(position);
+             scene.Lane1.ResetBranchLane(position + VisualOffset);
+             scene.Lane1.ResetAttempt();
 diff --git a/Assets/OurTaiko/Runtime/Play/PracticeView.cs b/Assets/OurTaiko/Runtime/Play/PracticeView.cs
 index f4fc5179..0014fc75 100644
 --- a/Assets/OurTaiko/Runtime/Play/PracticeView.cs
@@ -2004,7 +2537,7 @@ index b69176f4..9758c5ce 100644
      }
  }
 diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
-index 5dcf30ae..5d45a19a 100644
+index 5dcf30ae..ea7c7f82 100644
 --- a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
 +++ b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
 @@ -16,6 +16,8 @@ public sealed class SettingRow
@@ -2090,7 +2623,29 @@ index 5dcf30ae..5d45a19a 100644
      }
  
      // A category of the rail. Its groups are rebuilt from the settings, since some rows depend on
-@@ -208,9 +214,9 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+@@ -175,12 +181,20 @@ public int GroupOf(int row)
+     public static class SettingsCatalog
+     {
+         public const string RefreshSongList = "refresh-song-list", RefreshLogin = "refresh-login";
++        public const string PerformanceOptimizations = "performance-optimizations";
+         // Followed by the seat: sign-in-0 is 1P's.
+         public const string SignIn = "sign-in-", SignOut = "sign-out-", BrowserLogin = "browser-login-";
+ 
+         // The overlay's text: Assets/OurTaiko/Localization/Strings/Settings.csv.
+         public const string Table = "Settings";
+-        internal static string T(string key) => L10n.Get(Table, key);
++        // New settings must also work with the installed release's existing localization assets.
++        internal static string T(string key) => key switch
++        {
++            "play.group.performance" => UiText.Settings("Performance"),
++            "play.performanceOptimizations" => UiText.Settings("Performance Optimizations"),
++            "play.performanceOptimizationsDesc" => UiText.Settings("Reduce temporary data allocations in practice and Dan play. Changes apply at the next practice attempt or Dan song."),
++            _ => L10n.Get(Table, key),
++        };
+         internal static string T(string key, params object[] args) => L10n.Format(Table, key, args);
+ 
+         static string Signed(int ms) => (ms > 0 ? "+" : "") + ms + " ms";
+@@ -208,9 +222,9 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
          {
              new SettingPage("general", () => T("general.title"), () => T("general.subtitle"), _ => new[]
              {
@@ -2103,7 +2658,7 @@ index 5dcf30ae..5d45a19a 100644
                          GeneralSettings.LanguageNames,
                          s => Array.IndexOf(GeneralSettings.Languages, s.general.Language),
                          (s, i) => s.general.language = GeneralSettings.Languages[i], list: true)),
-@@ -223,10 +229,10 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+@@ -223,10 +237,10 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
                      SettingRow.Toggle("input-log", T("general.inputLog"), T("general.inputLogDesc"),
                          s => s.general.inputLog, (s, on) => s.general.inputLog = on)),
              }),
@@ -2117,7 +2672,14 @@ index 5dcf30ae..5d45a19a 100644
                  new SettingGroup(T("controls.group.menus"), KeyboardBindings.SettingsOrder.Where(k => !k.IsDrum()).Select(SettingRow.Keys).ToArray()),
              }),
              new SettingPage("play", () => T("play.title"), () => T("play.subtitle"), settings => new[]
-@@ -246,15 +252,28 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+@@ -242,19 +256,35 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+                 new SettingGroup(T("play.group.hitFeedback"),
+                     SettingRow.Choice("timing-display", T("play.timingDisplay"), T("play.timingDisplayDesc"),
+                         TimingDisplayNames(), s => (int)s.play.TimingDisplay, (s, i) => s.play.timingDisplay = (TimingDisplay)i)),
++                new SettingGroup(T("play.group.performance"),
++                    SettingRow.Toggle(PerformanceOptimizations, T("play.performanceOptimizations"), T("play.performanceOptimizationsDesc"),
++                        s => s.play.performanceOptimizations, (s, on) => s.play.performanceOptimizations = on)),
+                 new SettingGroup(T("play.group.practice"),
                      SettingRow.Toggle("practice-timing-review", T("play.practiceReview"), T("play.practiceReviewDesc"),
                          s => s.play.practiceTimingReview, (s, on) => s.play.practiceTimingReview = on)),
              }),
@@ -2148,7 +2710,7 @@ index 5dcf30ae..5d45a19a 100644
              }),
              new SettingPage("sound", () => T("sound.title"), () => T("sound.subtitle"), s => Sound(platform, s.audio.Backend, s.audio.linuxAlsaDevice), audioOutput: true),
              new SettingPage("accounts", () => T("accounts.title"), () => T("accounts.subtitle"), _ => new[]
-@@ -267,8 +286,23 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
+@@ -267,8 +297,23 @@ static SettingPage[] Categories(SoundPlatform platform) => new[]
              }),
          };
  
@@ -2173,7 +2735,7 @@ index 5dcf30ae..5d45a19a 100644
              yield return SettingRow.Choice("frame-rate", T("display.frameRate"), T("display.frameRateDesc"),
                  new[] { "120", "60", T("display.unlimited") },
                  s => Array.IndexOf(DisplaySettings.FrameRates, s.display.targetFrameRate),
-@@ -277,6 +311,9 @@ static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
+@@ -277,6 +322,9 @@ static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
              if (platform != SoundPlatform.Android && platform != SoundPlatform.IOS)
                  yield return SettingRow.Toggle("vsync", T("display.vsync"), T("display.vsyncDesc"),
                      s => s.display.vSync, (s, on) => s.display.vSync = on);
@@ -2183,7 +2745,7 @@ index 5dcf30ae..5d45a19a 100644
              yield return SettingRow.Toggle("chara-3d", T("display.chara3D"), T("display.chara3DDesc"),
                  s => s.display.chara3D, (s, on) => s.display.chara3D = on);
          }
-@@ -318,13 +355,27 @@ static SettingRow[] Timing(GameSettings settings)
+@@ -318,13 +366,27 @@ static SettingRow[] Timing(GameSettings settings)
  
          static SettingRow[] Seat(int seat) => KeyboardBindings.SettingsOrder.Where(k => k.IsDrum() && k.Seat() == seat).Select(SettingRow.Keys).ToArray();
  
@@ -2212,7 +2774,7 @@ index 5dcf30ae..5d45a19a 100644
                      s => seat == 0 ? s.accounts.p1Username : s.accounts.p2Username,
                      (s, text) => { if (seat == 0) s.accounts.p1Username = text.Trim(); else s.accounts.p2Username = text.Trim(); }),
                  SettingRow.Password(SignIn + seat, T("accounts.password"), T("accounts.passwordDesc", player)),
-@@ -334,7 +385,7 @@ static SettingRow[] Account(int seat)
+@@ -334,7 +396,7 @@ static SettingRow[] Account(int seat)
          }
  
          static SettingRow Volume(string id, string label, string description, Func<SoundVolumes, float> get, Action<SoundVolumes, float> set)
@@ -2221,7 +2783,7 @@ index 5dcf30ae..5d45a19a 100644
                  s => Mathf.Clamp(Mathf.RoundToInt(get(s.audio.volume) * 100 / 5f) * 5, 0, 200), (s, v) => set(s.audio.volume, v / 100f),
                  v => v + "%", 0, 200, slider: true, stepText: "5%");
  
-@@ -357,11 +408,14 @@ static SettingRow Milliseconds(string id, string label, string description, int
+@@ -357,11 +419,14 @@ static SettingRow Milliseconds(string id, string label, string description, int
          static SettingRow DeviceToggle(string id, string label, string description, Func<AudioOptions, bool> get, Action<AudioOptions, bool> set)
              => SettingRow.Toggle(id, label, description, s => get(s.audio), (s, v) => set(s.audio, v)).OnClose();
  
@@ -2240,7 +2802,7 @@ index 5dcf30ae..5d45a19a 100644
  
          // BassSimple's card on Linux. A saved card that is not connected stays selected, and saved.
          static SettingRow LinuxAlsaDevice(string saved)
-@@ -419,7 +473,7 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -419,7 +484,7 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
                  SettingRow.Choice("backend", T("sound.backend"), T("sound.backendDesc"),
                      Array.ConvertAll(backends, b => b == AudioBackend.Automatic ? T("sound.automatic") : b.ToString()),
                      s => Array.IndexOf(backends, s.audio.backend), (s, i) => s.audio.backend = backends[i],
@@ -2249,7 +2811,7 @@ index 5dcf30ae..5d45a19a 100644
              };
              // A backend this platform does not offer (a Windows settings file opened on a Mac) is shown
              // as Automatic by the row above, and AudioEngine falls back the same way; show its rows.
-@@ -429,12 +483,12 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -429,12 +494,12 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
              if (platform == SoundPlatform.Linux) output.Add(LinuxAlsaDevice(linuxAlsaDevice));
              if (selected == AudioBackend.BassSimple)
              {
@@ -2268,7 +2830,7 @@ index 5dcf30ae..5d45a19a 100644
                  if (platform == SoundPlatform.Android)
                      output.Add(DeviceToggle("android-aaudio", T("sound.aaudio"), T("sound.aaudioDesc"), a => a.androidAAudio, (a, v) => a.androidAAudio = v));
              }
-@@ -466,9 +520,9 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -466,9 +531,9 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
                  new[] { T("sound.automatic"), T("sound.clock.heard"), T("sound.clock.sent") }, s => (int)s.audio.Clock, (s, i) => s.audio.clock = (AudioClock)i,
                  list: true, notes: new[]
                  {
@@ -2712,10 +3274,10 @@ index 00000000..cc684ac1
 +  assetBundleVariant:
 diff --git a/Assets/OurTaiko/Runtime/Text/UiText.cs b/Assets/OurTaiko/Runtime/Text/UiText.cs
 new file mode 100644
-index 00000000..3cc191b6
+index 00000000..f9a5be23
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Text/UiText.cs
-@@ -0,0 +1,693 @@
+@@ -0,0 +1,696 @@
 +using System.Collections.Generic;
 +using TMPro;
 +using UnityEngine;
@@ -2731,6 +3293,9 @@ index 00000000..3cc191b6
 +        {
 +            ["General"] = Row("全般", "常规", "一般"),
 +            ["Play"] = Row("演奏", "游玩", "遊玩"),
++            ["Performance"] = Row("パフォーマンス", "性能", "效能"),
++            ["Performance Optimizations"] = Row("パフォーマンス最適化", "性能优化", "效能最佳化"),
++            ["Reduce temporary data allocations in practice and Dan play. Changes apply at the next practice attempt or Dan song."] = Row("練習と段位演奏の一時データ割り当てを減らします。次の練習開始時または段位の次曲開始時に反映されます。", "降低练习与段位演奏中的临时数据分配。设置在下一次练习开始或下一首段位歌曲开始时生效。", "降低練習與段位演奏中的暫存資料配置。設定於下次練習開始或下一首段位歌曲開始時生效。"),
 +            ["Display"] = Row("表示", "显示", "顯示"),
 +            ["Sound"] = Row("サウンド", "声音", "聲音"),
 +            ["OurTaiko Accounts"] = Row("アカウント", "账号", "帳號"),
@@ -3418,6 +3983,147 @@ index 00000000..034b948f
 +fileFormatVersion: 2
 +guid: a4abd2e6cd5246158b0ce6e5f9b49204
 \ No newline at end of file
+diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/DanTests.cs b/Assets/OurTaiko/Tests/Finished/EditMode/DanTests.cs
+index 9bda00c9..2ff98b17 100644
+--- a/Assets/OurTaiko/Tests/Finished/EditMode/DanTests.cs
++++ b/Assets/OurTaiko/Tests/Finished/EditMode/DanTests.cs
+@@ -168,6 +168,136 @@ public void DanGaugeUsesTheHarmonicMeanAndHasNoNormaZone()
+         static DanProgress Progress(string exams, int songs = 3, int notesEach = 100)
+             => new DanProgress(Parse(Songs(songs), exams), Enumerable.Repeat(notesEach, songs).ToList());
+ 
++        static void AssertLiveViewMatchesSnapshot(DanExamView snapshot, DanExamView live)
++        {
++            Assert.That((live.HasBorder, live.Red, live.Gold, live.Counter, live.Progress, live.BarState, live.Failed),
++                Is.EqualTo((snapshot.HasBorder, snapshot.Red, snapshot.Gold, snapshot.Counter, snapshot.Progress, snapshot.BarState, snapshot.Failed)));
++            Assert.That(live.SongCounter, Is.EqualTo(snapshot.SongCounter));
++            Assert.That(live.SongProgress, Is.EqualTo(snapshot.SongProgress));
++            Assert.That(live.SongState, Is.EqualTo(snapshot.SongState));
++        }
++
++        [Test]
++        public void LiveExamViewReusesItsArraysAndLeavesSnapshotsIndependentAcrossSongs()
++        {
++            var progress = Progress("[{\"type\":\"combo\",\"range\":\"more\",\"value\":[[2],null,[3]]}]");
++            var live = new DanExamView();
++            var counters = live.SongCounter;
++            var fills = live.SongProgress;
++            var states = live.SongState;
++            progress.BeginSong(true);
++            progress.UpdateWithoutAlloc(new DanSongStats { MaxCombo = 1 }, 100);
++            progress.FillLiveView(0, true, live);
++            Assert.That(live.HasBorder, Is.True);
++            Assert.That((live.Counter, live.Red, live.SongCounter[0]), Is.EqualTo((1, 2, 1)));
++            var snapshot = progress.View(0);
++            AssertLiveViewMatchesSnapshot(snapshot, live);
++            Assert.That(snapshot.SongCounter, Is.Not.SameAs(counters));
++
++            progress.UpdateWithoutAlloc(new DanSongStats { MaxCombo = 2 }, 100);
++            progress.FillLiveView(0, true, live);
++            var secondSnapshot = progress.View(0);
++            AssertLiveViewMatchesSnapshot(secondSnapshot, live);
++            Assert.That(live.SongCounter, Is.SameAs(counters));
++            Assert.That(live.SongProgress, Is.SameAs(fills));
++            Assert.That(live.SongState, Is.SameAs(states));
++            Assert.That(live.Counter, Is.EqualTo(2));
++            Assert.That(snapshot.Counter, Is.EqualTo(1), "A boundary/result snapshot keeps its own values.");
++            Assert.That(snapshot.SongCounter[0], Is.EqualTo(1));
++
++            Assert.That(progress.EndSong(), Is.Empty);
++            progress.Next(); progress.BeginSong(false);
++            progress.UpdateWithoutAlloc(new DanSongStats { MaxCombo = 9 }, 100);
++            progress.FillLiveView(0, true, live);
++            AssertLiveViewMatchesSnapshot(progress.View(0), live);
++            Assert.That(live.HasBorder, Is.False, "Song two has no border.");
++            Assert.That((live.Counter, live.Red, live.SongCounter[0], live.SongCounter[1]), Is.EqualTo((0, 0, 2, 0)));
++            Assert.That(live.SongState[1], Is.EqualTo("empty"), "A missing song border clears stale state from the reused slot.");
++
++            Assert.That(progress.EndSong(), Is.Empty);
++            progress.Next(); progress.BeginSong(true);
++            progress.UpdateWithoutAlloc(new DanSongStats { MaxCombo = 3 }, 100);
++            progress.FillLiveView(0, true, live);
++            Assert.That(live.HasBorder, Is.True);
++            Assert.That(live.SongCounter.Take(3), Is.EqualTo(new[] { 2, 0, 3 }));
++            Assert.That(snapshot.Counter, Is.EqualTo(1), "Later songs do not mutate the saved first-song view.");
++        }
++
++        [Test]
++        public void DanNoAllocationUpdateMatchesLegacyFailureTransitions()
++        {
++            const string exams = "[{\"type\":\"bad\",\"range\":\"less\",\"value\":[[3,2],[3,2],[3,2]]}]";
++            var optimized = Progress(exams);
++            var compatibility = Progress(exams);
++            optimized.BeginSong(true); compatibility.BeginSong(false);
++            foreach (int bad in new[] { 2, 3, 4 })
++            {
++                var song = new DanSongStats { Bad = bad };
++                bool failed = optimized.UpdateWithoutAlloc(song, 60);
++                var failures = compatibility.Update(song, 60);
++                Assert.That(failed, Is.EqualTo(failures.Count > 0));
++                Assert.That(optimized.IsFailed(0), Is.EqualTo(compatibility.IsFailed(0)));
++            }
++            Assert.That(optimized.IsFailed(0), Is.True);
++            var view = new DanExamView();
++            optimized.FillLiveView(0, true, view);
++            Assert.That(view.Failed, Is.True, "The active HUD reuses the new failure state.");
++            Assert.That(optimized.EndSong(), Is.EqualTo(compatibility.EndSong()));
++            Assert.That(optimized.IsEnded, Is.True);
++        }
++
++#if UNITY_2021_2_OR_NEWER
++        [Test]
++        public void ActiveDanUpdateAndLiveViewReuseAllocateNoPerFrameData()
++        {
++            var progress = Progress("[{\"type\":\"good\",\"range\":\"more\",\"value\":[80,90]}]");
++            progress.BeginSong(true);
++            var view = new DanExamView();
++            var song = new DanSongStats { Good = 40, Score = 1200, MaxCombo = 40 };
++            for (int i = 0; i < 32; i++)
++            {
++                progress.UpdateWithoutAlloc(song, 75);
++                progress.FillLiveView(0, true, view);
++            }
++            long before = GC.GetAllocatedBytesForCurrentThread();
++            for (int i = 0; i < 10000; i++)
++            {
++                progress.UpdateWithoutAlloc(song, 75);
++                progress.FillLiveView(0, true, view);
++            }
++            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
++            Assert.That(view.Counter, Is.EqualTo(40));
++            Assert.That(allocated, Is.Zero, "The optimized active-frame check and exam view reuse no temporary data.");
++        }
++#endif
++
++        [Test]
++        public void DanOptimizationSettingIsSampledAtSongBoundariesAndKeepsCourseResults()
++        {
++            const string exams = "[{\"type\":\"good\",\"range\":\"more\",\"value\":[80,90]}]";
++            var optimized = Progress(exams, 2);
++            var compatibility = Progress(exams, 2);
++            optimized.BeginSong(true);
++            compatibility.BeginSong(false);
++            bool setting = true;
++            setting = false;
++            Assert.That(optimized.PerformanceOptimizations, Is.True, "A mid-song settings edit waits for the next song.");
++            var first = new DanSongStats { Good = 50, Score = 500, MaxCombo = 50 };
++            Assert.That(optimized.Update(first, 100), Is.EqualTo(compatibility.Update(first, 100)));
++            Assert.That(optimized.EndSong(), Is.EqualTo(compatibility.EndSong()));
++            optimized.Next(); compatibility.Next();
++            optimized.BeginSong(setting);
++            compatibility.BeginSong(!setting);
++            Assert.That(optimized.PerformanceOptimizations, Is.False);
++            Assert.That(compatibility.PerformanceOptimizations, Is.True);
++            var second = new DanSongStats { Good = 40, Score = 400, MaxCombo = 70 };
++            Assert.That(optimized.Update(second, 100), Is.EqualTo(compatibility.Update(second, 100)));
++            Assert.That(optimized.EndSong(), Is.EqualTo(compatibility.EndSong()));
++            Assert.That(optimized.Total.Good, Is.EqualTo(90));
++            Assert.That(optimized.Total.Score, Is.EqualTo(900));
++            Assert.That(optimized.Verdict(), Is.EqualTo(compatibility.Verdict()));
++        }
++
+         [Test]
+         public void LessExamsFailTheMomentTheirAllowanceIsUsedUp()
+         {
 diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs
 new file mode 100644
 index 00000000..7482c21d
@@ -3474,3 +4180,363 @@ index 00000000..6f35e60f
 @@ -0,0 +1,2 @@
 +fileFormatVersion: 2
 +guid: 7b2bc9e7f2d84f0b9e2b5c6a1d3f4e8a
+diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/PracticeTests.cs b/Assets/OurTaiko/Tests/Finished/EditMode/PracticeTests.cs
+index 7cb82e6d..67718b0e 100644
+--- a/Assets/OurTaiko/Tests/Finished/EditMode/PracticeTests.cs
++++ b/Assets/OurTaiko/Tests/Finished/EditMode/PracticeTests.cs
+@@ -5,6 +5,65 @@ namespace OurTaiko.Tests
+ {
+     public sealed class PracticeTests
+     {
++        static int ReferenceMeasure(double[] bars, double position)
++        {
++            int result = 0;
++            for (int i = 0; i < bars.Length && bars[i] <= position + 1e-7; i++) result = i;
++            return result;
++        }
++
++        [TestCase(true), TestCase(false)]
++        public void MeasureLookupMatchesLinearReferenceAtEdgesDuplicatesAndEpsilon(bool optimize)
++        {
++            var progress = new PracticeProgress();
++            progress.SetBars(new[] { 2.0, 1.0, 1.0, 4.0, 0.0 });
++            progress.BeginAttempt(optimize);
++            var bars = new[] { 0.0, 1.0, 2.0, 4.0 };
++            Assert.That(progress.Count, Is.EqualTo(bars.Length), "Duplicate bar times are removed.");
++            Assert.That(progress.First, Is.EqualTo(bars[0]));
++            foreach (double position in new[] { -1.0, 0.0, 1 - 2e-7, 1 - .5e-7, 1.0, 1 + 1e-7, 2.0, 3.0, 4.0, 8.0 })
++                Assert.That(progress.MeasureOf(position), Is.EqualTo(ReferenceMeasure(bars, position)), $"At {position:R} seconds.");
++        }
++
++        [TestCase(true), TestCase(false)]
++        public void MeasureLookupRemainsCorrectAfterForwardBackwardMovesAndRewinds(bool optimize)
++        {
++            var progress = new PracticeProgress();
++            var bars = new[] { 0.0, 1.0, 2.0, 3.0 };
++            progress.SetBars(bars);
++            progress.BeginAttempt(optimize);
++            progress.PauseAt(0, 0);
++            progress.Move(1, 0); progress.Update(.2);
++            Assert.That(progress.MeasureOf(progress.Position), Is.EqualTo(ReferenceMeasure(bars, progress.Position)));
++            progress.Move(1, .2); progress.Update(.4);
++            Assert.That(progress.MeasureOf(progress.Position), Is.EqualTo(2));
++            progress.Move(-1, .4); progress.Update(.6);
++            Assert.That(progress.MeasureOf(progress.Position), Is.EqualTo(1));
++            progress.Rewind(.4, .6); progress.Update(.7);
++            Assert.That(progress.MeasureOf(progress.Position), Is.EqualTo(ReferenceMeasure(bars, progress.Position)));
++            progress.Update(.8);
++            Assert.That(progress.MeasureOf(progress.Position), Is.EqualTo(0), "Rewind below the first bar remains on measure zero.");
++            progress.PauseAt(3, 1);
++            Assert.That(progress.MeasureOf(progress.Position), Is.EqualTo(3), "The last bar remains addressable after a seek.");
++        }
++
++#if UNITY_2021_2_OR_NEWER
++        [Test]
++        public void EnabledMeasureLookupDoesNotAllocateQueryState()
++        {
++            var progress = new PracticeProgress();
++            progress.SetBars(Enumerable.Range(0, 2048).Select(i => (double)i));
++            progress.BeginAttempt(true);
++            for (int i = 0; i < 64; i++) progress.MeasureOf(i * .25);
++            int sum = 0;
++            long before = System.GC.GetAllocatedBytesForCurrentThread();
++            for (int i = 0; i < 10000; i++) sum += progress.MeasureOf(i % 2048);
++            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
++            Assert.That(sum, Is.GreaterThan(0));
++            Assert.That(allocated, Is.Zero, "The enabled frame query must not allocate a capturing predicate or closure.");
++        }
++#endif
++
+         [TestCase(0.1, -0.3)]
+         [TestCase(1.0, 0.0)]
+         [TestCase(3.0, 0.4)]
+@@ -139,6 +198,33 @@ public void CursorUsesRealBarsAndAnimatesBothDirections()
+             for (int i = 0; i < 100; i++) progress.ChangeSpeed(1);
+             Assert.That(progress.Speed, Is.EqualTo(3));
+         }
++        [TestCase(true), TestCase(false)]
++        public void PracticeOptimizationSettingIsSampledAtAttemptBoundaries(bool firstAttempt)
++        {
++            var progress = new PracticeProgress();
++            bool setting = firstAttempt;
++            progress.BeginAttempt(setting);
++            setting = !setting;
++            Assert.That(progress.PerformanceOptimizations, Is.EqualTo(firstAttempt), "A mid-attempt settings edit waits for the next attempt.");
++            progress.BeginAttempt(setting);
++            Assert.That(progress.PerformanceOptimizations, Is.EqualTo(!firstAttempt));
++
++            var optimizedProgress = new PracticeProgress();
++            var compatibilityProgress = new PracticeProgress();
++            optimizedProgress.SetBars(new[] { 0.0, 1.0, 2.0 });
++            compatibilityProgress.SetBars(new[] { 0.0, 1.0, 2.0 });
++            optimizedProgress.BeginAttempt(true);
++            compatibilityProgress.BeginAttempt(false);
++            Assert.That(optimizedProgress.MeasureOf(1.5), Is.EqualTo(compatibilityProgress.MeasureOf(1.5)),
++                "Both lookup paths select the same measure.");
++            var chart = TjaParser.Parse("BPM:120\nCOURSE:Oni\n#START\n1000,\n#END");
++            var optimized = PlaySession.PracticeAt(chart, 0);
++            var compatibility = PlaySession.PracticeAt(chart, 0);
++            Assert.That(optimized.Hit(false, chart.Notes[0].Time), Is.EqualTo(compatibility.Hit(false, chart.Notes[0].Time)));
++            Assert.That(optimized.Good, Is.EqualTo(compatibility.Good));
++            Assert.That(optimized.Score, Is.EqualTo(compatibility.Score).And.GreaterThan(0),
++                "The lookup mode leaves judgment and scoring untouched.");
++        }
+         [Test]
+         public void SeekingDoesNotJudgeSkippedNotesAndRewindRestoresThem()
+         {
+diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/SettingsCatalogTests.cs b/Assets/OurTaiko/Tests/Finished/EditMode/SettingsCatalogTests.cs
+index 2708a77d..6f833cdf 100644
+--- a/Assets/OurTaiko/Tests/Finished/EditMode/SettingsCatalogTests.cs
++++ b/Assets/OurTaiko/Tests/Finished/EditMode/SettingsCatalogTests.cs
+@@ -17,7 +17,10 @@ static SettingsNavigator OnPage(string id, GameSettings settings = null)
+         public void SettingsJsonKeepsDefaultsForMissingFields()
+         {
+             bool drumPad = new PlaySettings().singlePlayerDrumPad;
++            Assert.That(new PlaySettings().performanceOptimizations, Is.True);
+             Assert.That(new GameSettings().play.singlePlayerDrumPad, Is.EqualTo(drumPad));
++            Assert.That(GameSettings.FromJson("{}").play.performanceOptimizations, Is.True);
++            Assert.That(GameSettings.FromJson("{\"play\":{\"audioOffsetMs\":3}}").play.performanceOptimizations, Is.True);
+             Assert.That(GameSettings.FromJson("{}").play.singlePlayerDrumPad, Is.EqualTo(drumPad));
+             Assert.That(GameSettings.FromJson("").play.singlePlayerDrumPad, Is.EqualTo(drumPad));
+             Assert.That(GameSettings.FromJson("{\"play\":{\"audioOffsetMs\":3}}").play.singlePlayerDrumPad, Is.EqualTo(drumPad));
+@@ -26,6 +29,26 @@ public void SettingsJsonKeepsDefaultsForMissingFields()
+             Assert.That(GameSettings.FromJson("{\"display\":{\"targetFrameRate\":60}}").display.vSync, Is.False);
+         }
+ 
++        [TestCase(true), TestCase(false)]
++        public void PerformanceOptimizationChoiceDefaultsOnAndSurvivesSettingsAndUi(bool enabled)
++        {
++            var settings = GameSettings.FromJson("{\"play\":{\"performanceOptimizations\":"
++                + (enabled ? "true" : "false") + "}}");
++            Assert.That(settings.play.performanceOptimizations, Is.EqualTo(enabled));
++            Assert.That(GameSettings.FromJson(settings.ToJson()).play.performanceOptimizations, Is.EqualTo(enabled));
++
++            var nav = OnPage("play", settings);
++            var group = nav.Page.Groups.Single(g => g.Title == L10n.Get("Settings", "play.group.performance"));
++            Assert.That(group.Rows.Single().Id, Is.EqualTo(SettingsCatalog.PerformanceOptimizations));
++            int row = nav.Page.Rows.ToList().FindIndex(r => r.Id == SettingsCatalog.PerformanceOptimizations);
++            nav.Move(row);
++            Assert.That(nav.Row.Kind, Is.EqualTo(SettingKind.Toggle));
++            Assert.That(nav.Row.Display(nav.Settings), Is.EqualTo(L10n.Get("Settings", enabled ? "value.on" : "value.off")));
++            Assert.That(nav.Confirm(), Is.EqualTo(SettingsNavigator.Result.Changed));
++            Assert.That(nav.Settings.play.performanceOptimizations, Is.EqualTo(!enabled));
++            Assert.That(GameSettings.FromJson(nav.Settings.ToJson()).play.performanceOptimizations, Is.EqualTo(!enabled));
++        }
++
+         [TestCase(SoundPlatform.Android)]
+         [TestCase(SoundPlatform.Desktop)]
+         public void SidebarCanHideAndRestoreEveryCategoryAcrossSaves(SoundPlatform platform)
+diff --git a/Assets/OurTaiko/Tests/Finished/PlayMode/DanPlayFlowTests.cs b/Assets/OurTaiko/Tests/Finished/PlayMode/DanPlayFlowTests.cs
+index 6eb9df88..bda114c8 100644
+--- a/Assets/OurTaiko/Tests/Finished/PlayMode/DanPlayFlowTests.cs
++++ b/Assets/OurTaiko/Tests/Finished/PlayMode/DanPlayFlowTests.cs
+@@ -17,6 +17,7 @@ public sealed class DanPlayFlowTests
+         // A's counts leaked into it.
+         const string ChartA = "TITLE:Dan Branch A\nBPM:240\nCOURSE:Oni\nLEVEL:8\n#START\n1111,\n#BRANCHSTART p,50,90\n#N\n1000,\n#E\n1100,\n#M\n1110,\n#BRANCHEND\n1111,\n#END\n";
+         const string ChartB = "TITLE:Dan Branch B\nBPM:240\nCOURSE:Oni\nLEVEL:8\n#START\n#BRANCHSTART p,50,90\n#N\n1000,\n#E\n1100,\n#M\n1110,\n#BRANCHEND\n1111,\n#END\n";
++        const string ChartC = "TITLE:Dan Branch C\nBPM:240\nCOURSE:Oni\nLEVEL:8\n#START\n1111,\n#END\n";
+ 
+         [SetUp]
+         public void WriteCharts()
+@@ -24,6 +25,7 @@ public void WriteCharts()
+             Directory.CreateDirectory(Folder);
+             File.WriteAllText(Path.Combine(Folder, "a.tja"), ChartA);
+             File.WriteAllText(Path.Combine(Folder, "b.tja"), ChartB);
++            File.WriteAllText(Path.Combine(Folder, "c.tja"), ChartC);
+             LocalSongLibrary.EnsureInstance().UseRoot(TestSongs.Root);
+         }
+ 
+@@ -40,7 +42,8 @@ static DanCourseEntry Course(string exams)
+         {
+             var library = LocalSongLibrary.EnsureInstance();
+             var course = DanCourse.Parse("{\"id\":\"local:play-test\",\"title\":\"十段\",\"color\":3,\"songs\":["
+-                + "{\"chart\":{\"course\":\"Oni\"},\"title\":\"Dan Branch A\"},{\"chart\":{\"course\":\"Oni\"},\"title\":\"Dan Branch B\"}],"
++                + "{\"chart\":{\"course\":\"Oni\"},\"title\":\"Dan Branch A\"},{\"chart\":{\"course\":\"Oni\"},\"title\":\"Dan Branch B\"},"
++                + "{\"chart\":{\"course\":\"Oni\"},\"title\":\"Dan Branch C\"}],"
+                 + "\"exams\":" + exams + "}");
+             var entry = new DanCourseResolver(library.Songs.Concat(library.Folders.SelectMany(f => f.AllSongs())).ToList(), null).Resolve(course);
+             Assert.That(entry.IsPlayable, Is.True, entry.Error);
+@@ -52,7 +55,7 @@ public IEnumerator ACoursePlaysItsSongsInTurnAndEachStartsOnTheNormalRoute()
+         {
+             PlayOptions.ForSeat(0).auto = true;
+             var entry = Course("[{\"type\":\"gauge\",\"range\":\"more\",\"value\":[10]},{\"type\":\"bad\",\"range\":\"less\",\"value\":[5]},"
+-                + "{\"type\":\"good\",\"range\":\"more\",\"value\":[[3],[3]]}]");
++                + "{\"type\":\"good\",\"range\":\"more\",\"value\":[[3],[3],[3]]}]");
+             yield return SceneManager.LoadSceneAsync(SceneSwitcher.DanSelectScene);
+             yield return null;
+             SceneSwitcher.EnsureInstance().PlayDan(entry);
+@@ -69,6 +72,22 @@ public IEnumerator ACoursePlaysItsSongsInTurnAndEachStartsOnTheNormalRoute()
+             Assert.That(cover.IsVisible, Is.False, "It fades away over the play scene.");
+             var scene = Object.FindAnyObjectByType<DanPlayScene>();
+             Assert.That(scene.SongIndex, Is.Zero);
++            Assert.That(scene.Progress.PerformanceOptimizations, Is.True);
++            var settingsManager = SettingManager.EnsureInstance();
++            var originalSettings = settingsManager.Settings.Clone();
++            try
++            {
++                var languageSettings = originalSettings.Clone();
++                languageSettings.general.language = "ja"; settingsManager.Stage(languageSettings);
++                yield return null;
++                Assert.That(scene.view.rows[0].caption.text, Is.EqualTo("5 未満"));
++                languageSettings.general.language = "zh"; settingsManager.Stage(languageSettings);
++                yield return null;
++                Assert.That(scene.view.rows[0].caption.text, Is.EqualTo("5 未满"),
++                    "A cached exam caption follows a language change during the song.");
++            }
++            finally { settingsManager.Stage(originalSettings); }
++            scene.Lane.Record.Inputs.Add((1, Online.PlayRecord.TypeOf(false, false)));
+             // The dojo's own top band: its cloud layers slide.
+             var band = Object.FindObjectsByType<StageBandView>().Single(b => b.name == "DanBackground");
+             Assert.That(band.Layers.Select(l => l.clip), Is.EqualTo(new[] { "normal_back", "normal_mid_b", "normal_mid_c", "normal_petals", "normal_front" }));
+@@ -120,6 +139,10 @@ public IEnumerator ACoursePlaysItsSongsInTurnAndEachStartsOnTheNormalRoute()
+             Assert.That(badge.gameObject.activeSelf, Is.False);
+             Assert.That(badge.rank.image.enabled, Is.False);
+             Assert.That(scene.Lane.DisplayCombo, Is.EqualTo(11), "The combo runs on into song B.");
++            Assert.That(scene.Run.Charts[0], Is.Null, "Song A's chart is released only after song B is installed.");
++            Assert.That(scene.Run.Charts[1], Is.Not.Null);
++            Assert.That(scene.Lane.Record.Inputs, Is.Empty, "A new song starts a fresh input record.");
++            scene.Lane.Record.Inputs.Add((2, Online.PlayRecord.TypeOf(true, false)));
+             yield return new WaitForSecondsRealtime(3f);
+             Assert.That(scene.view.between.gameObject.activeSelf, Is.True);
+             Assert.That(scene.view.betweenTitle.text, Is.EqualTo("Dan Branch B"));
+@@ -129,6 +152,14 @@ public IEnumerator ACoursePlaysItsSongsInTurnAndEachStartsOnTheNormalRoute()
+             yield return WaitUntil(() => scene.ChartTime > 0.3, 15);
+             Assert.That(scene.Session, Is.Not.SameAs(first));
+             Assert.That(scene.Session.CurrentBranch, Is.EqualTo(BranchRoute.Normal), "The branch counters start over with each song.");
++            yield return WaitUntil(() => scene.SongIndex == 2, 15);
++            Assert.That(scene.Run.Charts[1], Is.Null, "Song B's chart is released after song C is installed.");
++            Assert.That(scene.Run.Charts[2], Is.Not.Null);
++            Assert.That(scene.Lane.Carry.Good, Is.EqualTo(16));
++            Assert.That(scene.Lane.Record.Inputs, Is.Empty);
++            scene.Lane.Record.Inputs.Add((3, Online.PlayRecord.TypeOf(false, true)));
++            yield return WaitUntil(() => scene.Session.Good == 4, 15);
++            Assert.That(scene.Session.Chart.Notes.Count, Is.EqualTo(4));
+             yield return WaitUntil(() => scene.view.between.gameObject.activeSelf == false, 5);
+ 
+             // The course passed: 合格 over the lane, on the clear ending's dancers.
+@@ -141,10 +172,17 @@ public IEnumerator ACoursePlaysItsSongsInTurnAndEachStartsOnTheNormalRoute()
+             yield return WaitForScene(SceneSwitcher.DanResultScene, 40);
+             var result = SceneSwitcher.Instance.LastDan;
+             Assert.That(result, Is.Not.Null);
+-            Assert.That(result.Songs.Length, Is.EqualTo(2));
+-            Assert.That(result.Songs.Select(s => s.Good), Is.EqualTo(new[] { 11, 5 }));
+-            Assert.That(result.Progress.Total.Good, Is.EqualTo(16));
+-            Assert.That(result.MaxCombo, Is.EqualTo(16));
++            Assert.That(result.Songs.Length, Is.EqualTo(3));
++            Assert.That(result.Songs.Select(s => s.Good), Is.EqualTo(new[] { 11, 5, 4 }));
++            Assert.That(result.Progress.Total.Good, Is.EqualTo(20));
++            Assert.That(result.MaxCombo, Is.EqualTo(20));
++            Assert.That(result.Records, Has.Length.EqualTo(3));
++            Assert.That(result.Records.Select(record => record.Inputs.Count), Is.EqualTo(new[] { 1, 1, 1 }));
++            Assert.That(result.Records[0], Is.Not.SameAs(result.Records[1]));
++            Assert.That(result.Records.Select(record => record.Inputs[0].Ms), Is.EqualTo(new[] { 1.0, 2.0, 3.0 }));
++            Assert.That(result.Run.Charts[0], Is.Null);
++            Assert.That(result.Run.Charts[1], Is.Null);
++            Assert.That(result.Run.Charts[2], Is.Not.Null, "The last chart remains until another session is installed.");
+             Assert.That(result.Verdict, Is.EqualTo(6), "Gold, no 可, no 不可.");
+ 
+             // The result: under オート nothing is recorded, and the plate says so.
+@@ -155,6 +193,8 @@ public IEnumerator ACoursePlaysItsSongsInTurnAndEachStartsOnTheNormalRoute()
+             yield return new WaitForSecondsRealtime(2.5f);
+             Assert.That(screen.view.plates[0].title.text, Is.EqualTo("Dan Branch A"));
+             Assert.That(screen.view.plates[1].unreached.enabled, Is.False);
++            Assert.That(screen.view.plates[2].title.text, Is.EqualTo("Dan Branch C"));
++            Assert.That(screen.view.plates[2].unreached.enabled, Is.False);
+             TestCapture.Capture("DanResultSongs.png");
+             screen.Don();
+             yield return new WaitForSecondsRealtime(0.4f);
+diff --git a/Assets/OurTaiko/Tests/Finished/PlayMode/PracticeFlowTests.cs b/Assets/OurTaiko/Tests/Finished/PlayMode/PracticeFlowTests.cs
+index bff7fef6..53c5b89b 100644
+--- a/Assets/OurTaiko/Tests/Finished/PlayMode/PracticeFlowTests.cs
++++ b/Assets/OurTaiko/Tests/Finished/PlayMode/PracticeFlowTests.cs
+@@ -547,6 +547,75 @@ void AssertAttemptShown()
+             yield return Waits.Until(() => !play.IsPaused);
+             AssertShownStats("0", "0", "0", "0", "0");
+         }
++
++        [UnityTest]
++        public IEnumerator RepeatedAttemptsResetAttemptStateAndSamplePerformanceAtBoundaries()
++        {
++            yield return StartPractice(AudioBackend.BassSimple, false, Branched, performanceOptimizations: false);
++            play.Practice.Move(1); yield return new WaitForSecondsRealtime(.25f);
++            Assert.That(play.Practice.Branch, Is.EqualTo(BranchRoute.Expert));
++            play.Practice.Confirm(); yield return null;
++            play.Practice.Move(1); yield return new WaitForSecondsRealtime(.25f);
++            double firstTarget = play.Practice.Progress.Target;
++            play.Practice.Confirm(); yield return null;
++            play.Practice.Move(1);
++            double firstSpeed = play.Practice.Progress.Speed;
++            play.Practice.Confirm();
++            yield return Waits.Until(() => !play.IsPaused);
++            Assert.That(play.Practice.Progress.PerformanceOptimizations, Is.False);
++            Assert.That(play.Session.ForcedBranch, Is.EqualTo(BranchRoute.Expert));
++            Assert.That(play.Session.Rate, Is.EqualTo(firstSpeed));
++            Assert.That(play.Practice.Progress.Target, Is.EqualTo(firstTarget));
++
++            var first = play.Session;
++            int noteIndex = Enumerable.Range(0, first.Chart.Notes.Count)
++                .First(i => !first.Skipped[i] && first.IsActive(first.Chart.Notes[i]));
++            var note = first.Chart.Notes[noteIndex];
++            Assert.That(first.Hit(note.IsKa, note.Time), Is.EqualTo(Judgment.Good));
++            play.Lane1.Record.Inputs.Add((0, Online.PlayRecord.TypeOf(note.IsKa, false)));
++            yield return null;
++            Assert.That(first.Good, Is.EqualTo(1));
++            Assert.That(play.Lane1.Record.Inputs, Has.Count.EqualTo(1));
++            Assert.That(play.Lane1.Views.hitFace.IsPlaying, Is.True);
++
++            var manager = SettingManager.EnsureInstance();
++            var settings = manager.Settings.Clone();
++            settings.play.performanceOptimizations = true;
++            manager.Set(settings);
++            Assert.That(play.Practice.Progress.PerformanceOptimizations, Is.False,
++                "A setting change during an attempt keeps the current path until the next attempt.");
++            play.TogglePause(); yield return null;
++            Assert.That(play.Lane1.Views.hitFace.IsPlaying, Is.False, "Stopping clears timed judgment effects.");
++            Assert.That(first.Good, Is.EqualTo(1), "The completed attempt remains available while paused.");
++
++            play.Practice.Move(1); yield return new WaitForSecondsRealtime(.25f);
++            Assert.That(play.Practice.Branch, Is.EqualTo(BranchRoute.Master));
++            play.Practice.Confirm(); yield return null;
++            play.Practice.Move(1); yield return new WaitForSecondsRealtime(.25f);
++            play.Practice.Move(1); yield return new WaitForSecondsRealtime(.25f);
++            double selectedMeasure = play.Practice.Progress.Target;
++            play.Practice.Confirm(); yield return null;
++            play.Practice.Move(1);
++            double selectedSpeed = play.Practice.Progress.Speed;
++            play.Practice.Confirm();
++            Assert.That(play.Practice.Progress.PerformanceOptimizations, Is.True,
++                "The new setting is sampled when the next attempt is confirmed.");
++            Assert.That(play.Practice.Branch, Is.EqualTo(BranchRoute.Master));
++            Assert.That(play.Practice.Progress.Target, Is.EqualTo(selectedMeasure));
++            Assert.That(play.Practice.Progress.Speed, Is.EqualTo(selectedSpeed));
++            Assert.That(play.Session, Is.Not.SameAs(first));
++            Assert.That(play.Session.ForcedBranch, Is.EqualTo(BranchRoute.Master));
++            Assert.That(play.Session.Rate, Is.EqualTo(selectedSpeed));
++            Assert.That((play.Session.Good, play.Session.Ok, play.Session.Bad, play.Session.Rolls, play.Session.Score),
++                Is.EqualTo((0, 0, 0, 0, 0)), "A repeated attempt starts with fresh judgment and score state.");
++            Assert.That(play.Lane1.Record.Inputs, Is.Empty);
++            Assert.That(play.Lane1.Views.hitFace.IsPlaying, Is.False);
++            yield return Waits.Until(() => !play.IsPaused);
++            Assert.That(play.firstLane.noteLayer.GetComponentsInChildren<TMP_Text>(true)
++                .Where(t => t.name == "PracticeTiming").All(t => !t.gameObject.activeInHierarchy), Is.True,
++                "The prior timing review is excluded from the new attempt.");
++        }
++
+         void AssertShownStats(string score, string good, string ok, string bad, string rolls)
+         {
+             Assert.That(play.firstLane.scoreCounter.Text, Is.EqualTo(score));
+@@ -751,11 +820,13 @@ public IEnumerator PracticeOpensScoreBranchesWithOmittedRoutes()
+         }
+         // throughEntry walks Entry's 練習モード board, the song select and the curtain, for the tests
+         // about that route or about going back to the song select; the others open the scene directly.
+-        IEnumerator StartPractice(AudioBackend backend, bool withAudio, string chart = Plain, bool timingReview = true, bool throughEntry = false)
++        IEnumerator StartPractice(AudioBackend backend, bool withAudio, string chart = Plain, bool timingReview = true, bool throughEntry = false,
++            bool performanceOptimizations = true)
+         {
+             var settings = new GameSettings(); settings.audio.backend = backend; settings.play.inputDelayMs = 0;
+             settings.play.singlePlayerDrumPad = true;
+             settings.play.practiceTimingReview = timingReview;
++            settings.play.performanceOptimizations = performanceOptimizations;
+             SettingManager.EnsureInstance().UseUnsaved(settings);
+             var apply = AudioEngine.EnsureInstance().ApplyPendingSettingsAsync();
+             while (!apply.IsCompleted) yield return null;

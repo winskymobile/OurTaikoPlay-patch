@@ -1,0 +1,2065 @@
+{
+  "date": "2026-11-29",
+  "unity": "6000.6.8f1",
+  "runs": [
+    {
+      "label": "practice-off-1",
+      "frames": 925,
+      "totalGcAllocBytes": 950620,
+      "gcAllocPerFrame": 1027.6972972972974,
+      "practiceBytes": 140600,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 3,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.08796399916172959,
+        "CleanUp.TextRenderingGarbageCollect": 0.03917199962597806
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 49.096861,
+          "occurrences": 68106
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.155543,
+          "occurrences": 5
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 5.597833,
+          "occurrences": 5
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.84016,
+          "occurrences": 69960
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.068588,
+          "occurrences": 927
+        }
+      },
+      "frameP50Ms": 8.31512451171875,
+      "frameP99Ms": 8.42549991607666,
+      "beginMemory": {
+        "monoUsed": 197427200,
+        "monoReserved": 211927040,
+        "totalAllocated": 433355458,
+        "totalReserved": 1410942992
+      },
+      "endMemory": {
+        "monoUsed": 60948480,
+        "monoReserved": 211927040,
+        "totalAllocated": 1413395854,
+        "totalReserved": 3002597376
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {
+        "PracticeProgress.MeasureAt": {
+          "bytes": 140600,
+          "count": 1850,
+          "stack": "OurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAtLegacy()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAt()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureOf()\nOurTaiko.Runtime.dll!OurTaiko::PracticeMode.Update()\nOurTaiko.Runtime.dll!OurTaiko::PlayScene.Update()\n"
+        }
+      }
+    },
+    {
+      "label": "practice-off-2",
+      "frames": 938,
+      "totalGcAllocBytes": 927628,
+      "gcAllocPerFrame": 988.9424307036247,
+      "practiceBytes": 142576,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 3,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.08809299916174496,
+        "CleanUp.TextRenderingGarbageCollect": 0.0411999996213126
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 46.005243,
+          "occurrences": 69170
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.001208,
+          "occurrences": 3
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 6.816873,
+          "occurrences": 6
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.984229,
+          "occurrences": 71050
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.070728,
+          "occurrences": 940
+        }
+      },
+      "frameP50Ms": 8.314582824707031,
+      "frameP99Ms": 8.432208061218262,
+      "beginMemory": {
+        "monoUsed": 61648896,
+        "monoReserved": 70205440,
+        "totalAllocated": 1513817017,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 63791104,
+        "monoReserved": 70287360,
+        "totalAllocated": 1411260372,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {
+        "PracticeProgress.MeasureAt": {
+          "bytes": 142576,
+          "count": 1876,
+          "stack": "OurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAtLegacy()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAt()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureOf()\nOurTaiko.Runtime.dll!OurTaiko::PracticeMode.Update()\nOurTaiko.Runtime.dll!OurTaiko::PlayScene.Update()\n"
+        }
+      }
+    },
+    {
+      "label": "practice-off-3",
+      "frames": 937,
+      "totalGcAllocBytes": 926308,
+      "gcAllocPerFrame": 988.5891141942369,
+      "practiceBytes": 142424,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.07638299922109582,
+        "CleanUp.TextRenderingGarbageCollect": 0.040318999606824946
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 41.570683,
+          "occurrences": 69185
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.001458,
+          "occurrences": 3
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 9.427,
+          "occurrences": 6
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.895136,
+          "occurrences": 71063
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.068304,
+          "occurrences": 939
+        }
+      },
+      "frameP50Ms": 8.316666603088379,
+      "frameP99Ms": 8.440040588378906,
+      "beginMemory": {
+        "monoUsed": 67334144,
+        "monoReserved": 72515584,
+        "totalAllocated": 1503939535,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 62496768,
+        "monoReserved": 72515584,
+        "totalAllocated": 1390812838,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {
+        "PracticeProgress.MeasureAt": {
+          "bytes": 142424,
+          "count": 1874,
+          "stack": "OurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAtLegacy()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAt()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureOf()\nOurTaiko.Runtime.dll!OurTaiko::PracticeMode.Update()\nOurTaiko.Runtime.dll!OurTaiko::PlayScene.Update()\n"
+        }
+      }
+    },
+    {
+      "label": "practice-off-4",
+      "frames": 938,
+      "totalGcAllocBytes": 927336,
+      "gcAllocPerFrame": 988.6311300639659,
+      "practiceBytes": 142576,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.09445399920514319,
+        "CleanUp.TextRenderingGarbageCollect": 0.040779999588266946
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 45.848103,
+          "occurrences": 68642
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 9.158959,
+          "occurrences": 7
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.890073,
+          "occurrences": 70522
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.070591,
+          "occurrences": 940
+        }
+      },
+      "frameP50Ms": 8.315999984741211,
+      "frameP99Ms": 8.461333274841309,
+      "beginMemory": {
+        "monoUsed": 68689920,
+        "monoReserved": 70287360,
+        "totalAllocated": 1483259423,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 63344640,
+        "monoReserved": 70680576,
+        "totalAllocated": 1361719925,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {
+        "PracticeProgress.MeasureAt": {
+          "bytes": 142576,
+          "count": 1876,
+          "stack": "OurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAtLegacy()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAt()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureOf()\nOurTaiko.Runtime.dll!OurTaiko::PracticeMode.Update()\nOurTaiko.Runtime.dll!OurTaiko::PlayScene.Update()\n"
+        }
+      }
+    },
+    {
+      "label": "practice-off-5",
+      "frames": 938,
+      "totalGcAllocBytes": 927260,
+      "gcAllocPerFrame": 988.5501066098082,
+      "practiceBytes": 142576,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.09384399906412,
+        "CleanUp.TextRenderingGarbageCollect": 0.043098999609355815
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 45.766029,
+          "occurrences": 69311
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 9.226293,
+          "occurrences": 7
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 2.067918,
+          "occurrences": 71191
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.070938,
+          "occurrences": 940
+        }
+      },
+      "frameP50Ms": 8.314666748046875,
+      "frameP99Ms": 8.434332847595215,
+      "beginMemory": {
+        "monoUsed": 66420736,
+        "monoReserved": 73023488,
+        "totalAllocated": 1454010166,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 61992960,
+        "monoReserved": 70090752,
+        "totalAllocated": 1363398304,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {
+        "PracticeProgress.MeasureAt": {
+          "bytes": 142576,
+          "count": 1876,
+          "stack": "OurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAtLegacy()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAt()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureOf()\nOurTaiko.Runtime.dll!OurTaiko::PracticeMode.Update()\nOurTaiko.Runtime.dll!OurTaiko::PlayScene.Update()\n"
+        }
+      }
+    },
+    {
+      "label": "practice-on-1",
+      "frames": 938,
+      "totalGcAllocBytes": 790574,
+      "gcAllocPerFrame": 842.8294243070362,
+      "practiceBytes": 0,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.09228099910978926,
+        "CleanUp.TextRenderingGarbageCollect": 0.03703999963181559
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 53.032562,
+          "occurrences": 69105
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.070666,
+          "occurrences": 1
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 10.234041,
+          "occurrences": 8
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.872712,
+          "occurrences": 70985
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.06642,
+          "occurrences": 940
+        }
+      },
+      "frameP50Ms": 8.314958572387695,
+      "frameP99Ms": 8.437833786010742,
+      "beginMemory": {
+        "monoUsed": 66531328,
+        "monoReserved": 73400320,
+        "totalAllocated": 1455925202,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 61272064,
+        "monoReserved": 73646080,
+        "totalAllocated": 1367952118,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {}
+    },
+    {
+      "label": "practice-on-2",
+      "frames": 939,
+      "totalGcAllocBytes": 785928,
+      "gcAllocPerFrame": 836.9840255591055,
+      "practiceBytes": 0,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 3,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.09749499919416849,
+        "CleanUp.TextRenderingGarbageCollect": 0.04267599962622626
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 45.923679,
+          "occurrences": 69345
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 6.776833,
+          "occurrences": 6
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.912892,
+          "occurrences": 71227
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.071191,
+          "occurrences": 941
+        }
+      },
+      "frameP50Ms": 8.315667152404785,
+      "frameP99Ms": 8.42074966430664,
+      "beginMemory": {
+        "monoUsed": 63590400,
+        "monoReserved": 70008832,
+        "totalAllocated": 1452935668,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 66883584,
+        "monoReserved": 69844992,
+        "totalAllocated": 1366773143,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {}
+    },
+    {
+      "label": "practice-on-3",
+      "frames": 938,
+      "totalGcAllocBytes": 784684,
+      "gcAllocPerFrame": 836.5501066098082,
+      "practiceBytes": 0,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.093949999063625,
+        "CleanUp.TextRenderingGarbageCollect": 0.043142999697010964
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 45.073558,
+          "occurrences": 69389
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 9.321917,
+          "occurrences": 7
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.82902,
+          "occurrences": 71269
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.071546,
+          "occurrences": 940
+        }
+      },
+      "frameP50Ms": 8.314042091369629,
+      "frameP99Ms": 8.42316722869873,
+      "beginMemory": {
+        "monoUsed": 65847296,
+        "monoReserved": 72286208,
+        "totalAllocated": 1452313488,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 61927424,
+        "monoReserved": 72286208,
+        "totalAllocated": 1368858512,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {}
+    },
+    {
+      "label": "practice-on-4",
+      "frames": 937,
+      "totalGcAllocBytes": 783884,
+      "gcAllocPerFrame": 836.5891141942369,
+      "practiceBytes": 0,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 3,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.0892169991202536,
+        "CleanUp.TextRenderingGarbageCollect": 0.042698999648564495
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 45.62055,
+          "occurrences": 69249
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.000417,
+          "occurrences": 1
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 6.847333,
+          "occurrences": 6
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.872635,
+          "occurrences": 71127
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.072699,
+          "occurrences": 939
+        }
+      },
+      "frameP50Ms": 8.31016731262207,
+      "frameP99Ms": 8.429750442504883,
+      "beginMemory": {
+        "monoUsed": 62779392,
+        "monoReserved": 70008832,
+        "totalAllocated": 1453208441,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 65556480,
+        "monoReserved": 70320128,
+        "totalAllocated": 1366887278,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {}
+    },
+    {
+      "label": "practice-on-5",
+      "frames": 942,
+      "totalGcAllocBytes": 787960,
+      "gcAllocPerFrame": 836.4755838641189,
+      "practiceBytes": 0,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 3,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.0939889990768279,
+        "CleanUp.TextRenderingGarbageCollect": 0.04147899967938429
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 45.33675,
+          "occurrences": 69602
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 6.798584,
+          "occurrences": 6
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 1.928221,
+          "occurrences": 71490
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.070156,
+          "occurrences": 944
+        }
+      },
+      "frameP50Ms": 8.314041137695312,
+      "frameP99Ms": 8.415958404541016,
+      "beginMemory": {
+        "monoUsed": 63926272,
+        "monoReserved": 72794112,
+        "totalAllocated": 1451365412,
+        "totalReserved": 3002597376
+      },
+      "endMemory": {
+        "monoUsed": 67375104,
+        "monoReserved": 69779456,
+        "totalAllocated": 1367074182,
+        "totalReserved": 3002662912
+      },
+      "result": {
+        "Good": 35,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 17150
+      },
+      "stacks": {}
+    },
+    {
+      "label": "dan-off-1",
+      "frames": 1206,
+      "totalGcAllocBytes": 2494740,
+      "gcAllocPerFrame": 2068.6069651741295,
+      "practiceBytes": 0,
+      "danCheckBytes": 221904,
+      "danViewBytes": 1476144,
+      "gcPauseMs": 0.0,
+      "collections": 5,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.12245599934976781,
+        "CleanUp.TextRenderingGarbageCollect": 0.0673359993234044
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 59.702999,
+          "occurrences": 86005
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.001709,
+          "occurrences": 4
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 11.098961,
+          "occurrences": 9
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 2.461814,
+          "occurrences": 88421
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.107663,
+          "occurrences": 1208
+        }
+      },
+      "frameP50Ms": 8.314083099365234,
+      "frameP99Ms": 8.444624900817871,
+      "beginMemory": {
+        "monoUsed": 62353408,
+        "monoReserved": 76513280,
+        "totalAllocated": 457960019,
+        "totalReserved": 1391722496
+      },
+      "endMemory": {
+        "monoUsed": 58904576,
+        "monoReserved": 65814528,
+        "totalAllocated": 1756610548,
+        "totalReserved": 3002597376
+      },
+      "result": {
+        "Good": 48,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 1000320,
+        "courseGood": 48,
+        "retainedCharts": 3
+      },
+      "stacks": {
+        "DanProgress.Check": {
+          "bytes": 221904,
+          "count": 3618,
+          "stack": "OurTaiko.Core.dll!OurTaiko::DanProgress.Update()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.Update()\n"
+        },
+        "DanProgress.View": {
+          "bytes": 1476144,
+          "count": 24120,
+          "stack": "OurTaiko.Core.dll!OurTaiko::DanProgress.View()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.ShowExams()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.Update()\n"
+        }
+      }
+    },
+    {
+      "label": "dan-off-2",
+      "frames": 1217,
+      "totalGcAllocBytes": 2522514,
+      "gcAllocPerFrame": 2072.7313064913724,
+      "practiceBytes": 0,
+      "danCheckBytes": 223928,
+      "danViewBytes": 1489608,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.13055599926155992,
+        "CleanUp.TextRenderingGarbageCollect": 0.06780499931483064
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 60.902225,
+          "occurrences": 86818
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.000792,
+          "occurrences": 2
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 8.944542,
+          "occurrences": 8
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 2.452013,
+          "occurrences": 89256
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.109342,
+          "occurrences": 1219
+        }
+      },
+      "frameP50Ms": 8.311959266662598,
+      "frameP99Ms": 8.443499565124512,
+      "beginMemory": {
+        "monoUsed": 58683392,
+        "monoReserved": 66142208,
+        "totalAllocated": 1928110404,
+        "totalReserved": 3539468288
+      },
+      "endMemory": {
+        "monoUsed": 62627840,
+        "monoReserved": 66093056,
+        "totalAllocated": 1703080095,
+        "totalReserved": 3539533824
+      },
+      "result": {
+        "Good": 48,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 1000320,
+        "courseGood": 96,
+        "retainedCharts": 3
+      },
+      "stacks": {
+        "DanProgress.Check": {
+          "bytes": 223928,
+          "count": 3651,
+          "stack": "OurTaiko.Core.dll!OurTaiko::DanProgress.Update()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.Update()\n"
+        },
+        "DanProgress.View": {
+          "bytes": 1489608,
+          "count": 24340,
+          "stack": "OurTaiko.Core.dll!OurTaiko::DanProgress.View()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.ShowExams()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.Update()\n"
+        }
+      }
+    },
+    {
+      "label": "dan-off-3",
+      "frames": 1215,
+      "totalGcAllocBytes": 2550024,
+      "gcAllocPerFrame": 2098.785185185185,
+      "practiceBytes": 0,
+      "danCheckBytes": 223560,
+      "danViewBytes": 1487160,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.13735399913275614,
+        "CleanUp.TextRenderingGarbageCollect": 0.05999499939207453
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 58.794747,
+          "occurrences": 84044
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 9.412124,
+          "occurrences": 8
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 2.324421,
+          "occurrences": 86480
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.100271,
+          "occurrences": 1218
+        }
+      },
+      "frameP50Ms": 8.314332962036133,
+      "frameP99Ms": 8.443124771118164,
+      "beginMemory": {
+        "monoUsed": 59494400,
+        "monoReserved": 66060288,
+        "totalAllocated": 1867203919,
+        "totalReserved": 3539468288
+      },
+      "endMemory": {
+        "monoUsed": 62816256,
+        "monoReserved": 66043904,
+        "totalAllocated": 1719654787,
+        "totalReserved": 3539533824
+      },
+      "result": {
+        "Good": 48,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 1000320,
+        "courseGood": 144,
+        "retainedCharts": 3
+      },
+      "stacks": {
+        "DanProgress.Check": {
+          "bytes": 223560,
+          "count": 3645,
+          "stack": "OurTaiko.Core.dll!OurTaiko::DanProgress.Update()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.Update()\n"
+        },
+        "DanProgress.View": {
+          "bytes": 1487160,
+          "count": 24300,
+          "stack": "OurTaiko.Core.dll!OurTaiko::DanProgress.View()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.ShowExams()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.Update()\n"
+        }
+      }
+    },
+    {
+      "label": "dan-on-1",
+      "frames": 1218,
+      "totalGcAllocBytes": 331904,
+      "gcAllocPerFrame": 272.4991789819376,
+      "practiceBytes": 0,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.12372299916751217,
+        "CleanUp.TextRenderingGarbageCollect": 0.05761499939399073
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 57.30302,
+          "occurrences": 89837
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.001166,
+          "occurrences": 3
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 9.189457,
+          "occurrences": 7
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 2.668486,
+          "occurrences": 92277
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.098044,
+          "occurrences": 1220
+        }
+      },
+      "frameP50Ms": 8.312541961669922,
+      "frameP99Ms": 8.423084259033203,
+      "beginMemory": {
+        "monoUsed": 59535360,
+        "monoReserved": 77316096,
+        "totalAllocated": 1887930763,
+        "totalReserved": 3539468288
+      },
+      "endMemory": {
+        "monoUsed": 62398464,
+        "monoReserved": 66322432,
+        "totalAllocated": 1702129748,
+        "totalReserved": 3539533824
+      },
+      "result": {
+        "Good": 48,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 1000320,
+        "courseGood": 48,
+        "retainedCharts": 3
+      },
+      "stacks": {}
+    },
+    {
+      "label": "dan-on-2",
+      "frames": 1216,
+      "totalGcAllocBytes": 329308,
+      "gcAllocPerFrame": 270.8125,
+      "practiceBytes": 0,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.12161599932005629,
+        "CleanUp.TextRenderingGarbageCollect": 0.0672849993352429
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 61.90805,
+          "occurrences": 89487
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.0005,
+          "occurrences": 1
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 9.581666,
+          "occurrences": 8
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 2.565998,
+          "occurrences": 91923
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.106274,
+          "occurrences": 1218
+        }
+      },
+      "frameP50Ms": 8.313583374023438,
+      "frameP99Ms": 8.424792289733887,
+      "beginMemory": {
+        "monoUsed": 60039168,
+        "monoReserved": 66469888,
+        "totalAllocated": 1764293957,
+        "totalReserved": 3539468288
+      },
+      "endMemory": {
+        "monoUsed": 62685184,
+        "monoReserved": 66633728,
+        "totalAllocated": 1717188543,
+        "totalReserved": 3539533824
+      },
+      "result": {
+        "Good": 48,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 1000320,
+        "courseGood": 96,
+        "retainedCharts": 2
+      },
+      "stacks": {}
+    },
+    {
+      "label": "dan-on-3",
+      "frames": 1217,
+      "totalGcAllocBytes": 329696,
+      "gcAllocPerFrame": 270.9087921117502,
+      "practiceBytes": 0,
+      "danCheckBytes": 0,
+      "danViewBytes": 0,
+      "gcPauseMs": 0.0,
+      "collections": 4,
+      "gcMarkers": {
+        "RenderTexture.GarbageCollectTemporary": 0.12310899936710484,
+        "CleanUp.TextRenderingGarbageCollect": 0.06141099939850392
+      },
+      "globalGc": {
+        "GarbageCollector.CollectIncremental": {
+          "milliseconds": 61.774986,
+          "occurrences": 88364
+        },
+        "GC.Finalizer": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Resize": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.Collect": {
+          "milliseconds": 9.25375,
+          "occurrences": 8
+        },
+        "GarbageCollectWorker": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.BuildLiveObjectMaps": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkSceneRootsAndReduceLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.FindLiveObjects": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.DeleteUnusedAssets": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkNormalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkExternalDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkStaticDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GC.MarkDependencies": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "GarbageCollectAssetsProfile": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "RenderTexture.GarbageCollectTemporary": {
+          "milliseconds": 2.567006,
+          "occurrences": 90802
+        },
+        "GarbageCollectArtifacts": {
+          "milliseconds": 0.0,
+          "occurrences": 0
+        },
+        "CleanUp.TextRenderingGarbageCollect": {
+          "milliseconds": 0.101666,
+          "occurrences": 1219
+        }
+      },
+      "frameP50Ms": 8.312874794006348,
+      "frameP99Ms": 8.434666633605957,
+      "beginMemory": {
+        "monoUsed": 60506112,
+        "monoReserved": 66977792,
+        "totalAllocated": 1779390205,
+        "totalReserved": 3539468288
+      },
+      "endMemory": {
+        "monoUsed": 63332352,
+        "monoReserved": 66912256,
+        "totalAllocated": 1751901408,
+        "totalReserved": 3539533824
+      },
+      "result": {
+        "Good": 48,
+        "Ok": 0,
+        "Bad": 0,
+        "Score": 1000320,
+        "courseGood": 144,
+        "retainedCharts": 1
+      },
+      "stacks": {}
+    }
+  ],
+  "tests": {
+    "id": "2",
+    "testcasecount": "4",
+    "result": "Passed",
+    "total": "4",
+    "passed": "4",
+    "failed": "0",
+    "inconclusive": "0",
+    "skipped": "0",
+    "asserts": "0",
+    "engine-version": "3.5.0.0",
+    "clr-version": "4.0.30319.42000",
+    "start-time": "2026-11-29 04:12:58Z",
+    "end-time": "2026-11-29 04:18:55Z",
+    "duration": "356.5145915"
+  },
+  "danFinalTests": {
+    "id": "2",
+    "testcasecount": "2",
+    "result": "Passed",
+    "total": "2",
+    "passed": "2",
+    "failed": "0",
+    "inconclusive": "0",
+    "skipped": "0",
+    "asserts": "0",
+    "engine-version": "3.5.0.0",
+    "clr-version": "4.0.30319.42000",
+    "start-time": "2026-11-29 04:26:52Z",
+    "end-time": "2026-11-29 04:29:57Z",
+    "duration": "184.2165376"
+  },
+  "danResult": {
+    "good": [
+      48,
+      48,
+      48
+    ],
+    "score": [
+      1000320,
+      1000320,
+      1000320
+    ],
+    "MaxCombo": 144,
+    "Verdict": 6,
+    "records": [
+      1,
+      1,
+      1
+    ]
+  },
+  "allocationCallstacks": {
+    "PracticeProgress.MeasureAtLegacy": "OurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAtLegacy()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureAt()\nOurTaiko.Core.dll!OurTaiko::PracticeProgress.MeasureOf()\nOurTaiko.Runtime.dll!OurTaiko::PracticeMode.Update()\nOurTaiko.Runtime.dll!OurTaiko::PlayScene.Update()\n",
+    "DanProgress.Check": "\n\nOurTaiko.Core.dll!OurTaiko::DanProgress.get_Total()\nOurTaiko.Core.dll!OurTaiko::DanProgress.Value()\nOurTaiko.Core.dll!OurTaiko::DanProgress.Check()\nOurTaiko.Core.dll!OurTaiko::DanProgress.Update()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.Update()\n",
+    "DanProgress.View": "OurTaiko.Core.dll!OurTaiko::DanProgress.View()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.ShowExams()\nOurTaiko.Runtime.dll!OurTaiko::DanPlayScene.Update()\n"
+  },
+  "danBoundaries": {
+    "off": [
+      {
+        "song": 0,
+        "beginMemory": {
+          "monoUsed": 62353408,
+          "monoReserved": 76513280,
+          "totalAllocated": 457960019,
+          "totalReserved": 1391722496
+        },
+        "retainedCharts": 3
+      },
+      {
+        "song": 1,
+        "beginMemory": {
+          "monoUsed": 58683392,
+          "monoReserved": 66142208,
+          "totalAllocated": 1928110404,
+          "totalReserved": 3539468288
+        },
+        "retainedCharts": 3
+      },
+      {
+        "song": 2,
+        "beginMemory": {
+          "monoUsed": 59494400,
+          "monoReserved": 66060288,
+          "totalAllocated": 1867203919,
+          "totalReserved": 3539468288
+        },
+        "retainedCharts": 3
+      }
+    ],
+    "on": [
+      {
+        "song": 0,
+        "beginMemory": {
+          "monoUsed": 59535360,
+          "monoReserved": 77316096,
+          "totalAllocated": 1887930763,
+          "totalReserved": 3539468288
+        },
+        "retainedCharts": 3
+      },
+      {
+        "song": 1,
+        "beginMemory": {
+          "monoUsed": 60039168,
+          "monoReserved": 66469888,
+          "totalAllocated": 1764293957,
+          "totalReserved": 3539468288
+        },
+        "retainedCharts": 2
+      },
+      {
+        "song": 2,
+        "beginMemory": {
+          "monoUsed": 60506112,
+          "monoReserved": 66977792,
+          "totalAllocated": 1779390205,
+          "totalReserved": 3539468288
+        },
+        "retainedCharts": 1
+      }
+    ]
+  },
+  "captures": [
+    {
+      "file": "dan-off-1.raw",
+      "bytes": 199843740,
+      "sha256": "9cf72c3a89d915bf75fe424f6bcffd4f79e728d317741f116aec834bd7ba59f0"
+    },
+    {
+      "file": "dan-off-2.raw",
+      "bytes": 205215760,
+      "sha256": "0db7c23eb4e0058fb81595c0b7289cc8b76c563183bcf3593abf3d15c4dfe24c"
+    },
+    {
+      "file": "dan-off-3.raw",
+      "bytes": 214335276,
+      "sha256": "2cc53e8affb0b9a59f14abd69da0970d591133321be1cb3f9f7c2bced18d2cc9"
+    },
+    {
+      "file": "dan-on-1.raw",
+      "bytes": 191105160,
+      "sha256": "b174b42dba267eff5a10707b746eef21da5ae826d9962affa6f6c41196c192f1"
+    },
+    {
+      "file": "dan-on-2.raw",
+      "bytes": 192481916,
+      "sha256": "1753dbcde286f904a4c24124efeca3ef4b4f676db455bab24fdcd15127baed38"
+    },
+    {
+      "file": "dan-on-3.raw",
+      "bytes": 203539332,
+      "sha256": "44cb87540132f351fe4fcb6eed26402297b0de0ba84d5843cb7f3a80d23dd8b1"
+    },
+    {
+      "file": "practice-off-1.raw",
+      "bytes": 143275524,
+      "sha256": "2215017da8ade27ac200eb30cbb4f31ae9664ffeaedd9a552a21f21e02513bba"
+    },
+    {
+      "file": "practice-off-2.raw",
+      "bytes": 148096036,
+      "sha256": "cc3ac0ed4444283d508852c481a9ea0a7414c7c0181c36c1ec29189b5b0aee8b"
+    },
+    {
+      "file": "practice-off-3.raw",
+      "bytes": 147720736,
+      "sha256": "ed567fdccfa4f919825325f52849f75c6275d0faab13de221199cbd95e0f1702"
+    },
+    {
+      "file": "practice-off-4.raw",
+      "bytes": 146747692,
+      "sha256": "1d8d1f242601c8605a951fd787667a8b7c517ee95702332b3cce583ba92670ab"
+    },
+    {
+      "file": "practice-off-5.raw",
+      "bytes": 147026648,
+      "sha256": "efb219aba5cec0e22519d15fac73adb199dd913234977c40c36e92e89bd672f6"
+    },
+    {
+      "file": "practice-on-1.raw",
+      "bytes": 146485236,
+      "sha256": "8c6eea860ee24fbaf2b149ce9bd07e6638943fcede449b86bdc8282e0bd98d5f"
+    },
+    {
+      "file": "practice-on-2.raw",
+      "bytes": 146739348,
+      "sha256": "7f11de917e70709d89a275726370f9f14fdbeb078dc6b65753146fe11b5a4045"
+    },
+    {
+      "file": "practice-on-3.raw",
+      "bytes": 146520440,
+      "sha256": "55c8f3a70e88396c4f80d57e854dff40f0823f78ade11fcaf365005dab4a2e72"
+    },
+    {
+      "file": "practice-on-4.raw",
+      "bytes": 146472792,
+      "sha256": "405e4cefd78b709ec9fbd7ad8ebc218b7a0ce5f96b0436dac16e2c7cb83ad0c5"
+    },
+    {
+      "file": "practice-on-5.raw",
+      "bytes": 146572596,
+      "sha256": "2316d7e8326a1b67d6c00d10961238d7d54956a50605889fbcc8fb80d29dbdef"
+    }
+  ],
+  "aggregates": [
+    {
+      "mode": "practice",
+      "enabled": false,
+      "frames": 4676,
+      "gcAllocPerFrame": 996.3969204448247,
+      "targetGcAllocPerFrame": 152.0,
+      "gcCollectRecorderMs": 40.226957999999996,
+      "processGcCount": 18,
+      "frameP50Ms": 8.31508,
+      "frameP99Ms": 8.44067
+    },
+    {
+      "mode": "practice",
+      "enabled": true,
+      "frames": 4694,
+      "gcAllocPerFrame": 837.8845334469536,
+      "targetGcAllocPerFrame": 0.0,
+      "gcCollectRecorderMs": 39.978708,
+      "processGcCount": 17,
+      "frameP50Ms": 8.31404,
+      "frameP99Ms": 8.42613
+    },
+    {
+      "mode": "dan",
+      "enabled": false,
+      "frames": 3638,
+      "gcAllocPerFrame": 2080.0654205607475,
+      "targetGcAllocPerFrame": 1408.0,
+      "gcCollectRecorderMs": 29.455627,
+      "processGcCount": 13,
+      "frameP50Ms": 8.313,
+      "frameP99Ms": 8.44463
+    },
+    {
+      "mode": "dan",
+      "enabled": true,
+      "frames": 3651,
+      "gcAllocPerFrame": 271.4072856751575,
+      "targetGcAllocPerFrame": 0.0,
+      "gcCollectRecorderMs": 28.024873,
+      "processGcCount": 12,
+      "frameP50Ms": 8.31308,
+      "frameP99Ms": 8.42529
+    }
+  ],
+  "limitations": [
+    "在同一 Editor 中依次关闭、开启优化；关闭状态恢复标题格式化、字符串数字绘制和考核数据的兼容实现。",
+    "使用无音轨合成谱面和自动演奏；原始捕获含 GC.Alloc 调用栈，原生内存含 Profiler 历史缓冲。",
+    "目标路径字节统计仅包括 PracticeProgress.MeasureAt、DanProgress.Check/Update 和 DanProgress.View，不含标题及数字字符串的额外分配。",
+    "GC.Collect 为 ProfilerRecorder 跨线程累计标记耗时，非单次游戏停顿上限；差异较小，不作为已消除长时卡顿的证据。"
+  ],
+  "validation": {
+    "editMode": {
+      "total": "1159",
+      "passed": "1110",
+      "failed": "0",
+      "skipped": "49",
+      "start-time": "2026-11-29 04:32:55Z",
+      "end-time": "2026-11-29 04:32:56Z"
+    },
+    "playMode": {
+      "total": "250",
+      "passed": "241",
+      "failed": "0",
+      "skipped": "9",
+      "start-time": "2026-11-29 04:33:04Z",
+      "end-time": "2026-11-29 04:53:05Z"
+    },
+    "build": {
+      "version": "1.0.2-637",
+      "coreSha256": "771ce4c94fb7c7e46cc258880cc24d15cfab812c8ec230832d1ffeca6d52f37c",
+      "runtimeSha256": "2d25325eb33de8c0ff71aaca01d1b0b838c4a68cf631682805d4138546d9d5e5",
+      "monoBehaviourLayoutBreaks": 0,
+      "translationRows": 473,
+      "runtimeKeys": 84
+    },
+    "installedUi": {
+      "language": "zh",
+      "performanceGroup": "性能",
+      "performanceToggle": "性能优化",
+      "enabled": true
+    }
+  }
+}

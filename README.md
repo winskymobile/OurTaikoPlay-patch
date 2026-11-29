@@ -7,7 +7,9 @@
 
 当前补丁集为 `patches/1.0.2-637/`，基线是上游提交 `76df57b436c1a46597c25aedfffe99bb6a881519`。637 保留新版名牌适配、Dom Casual 英文 UI 字体与入口音效修正；补丁已将 633 的完整功能移植到该基线上。630 起 `Runtime/Core` 拆成 `OurTaiko.Core.dll`，因此构建、备份、布局校验、安装状态与还原都覆盖 Core / Runtime 两个程序集；UI 翻译与字体放在 Runtime assembly。
 
-- 完整移植 1.0.2-583 的功能：macOS 数据目录、界面译文、结算 / 段位切图、飞出音符、BPM 读数、音符平滑、窗口模式、暂停菜单设置入口和自动连打。
+- 完整移植 1.0.2-583 的功能：macOS 数据目录、界面译文、结算 / 段位切图、飞出音符、BPM 读数、音符平滑、窗口模式、暂停菜单设置入口和自动连打；另含练习 / 段位低分配优化。
+- Profiler 对照中，练习查询与段位考核目标路径的分配降至 0 B/帧；完整结果和测量限制见 [性能验证](patches/1.0.2-637/performance-validation.md)。
+- 性能选项位于 `Settings > Play > Performance > Performance Optimizations`，默认开启；关闭后在下一次练习尝试或下一首段位歌曲开始时切回兼容路径。
 - 安装前分别对 Core 与 Runtime 运行 MonoBehaviour 字段布局检查，并校验译文表。
 - 使用 `tools/apply.sh --preset full` 应用、编译、检查并安装；`--no-install` 只构建和检查。
 
@@ -62,6 +64,8 @@ tools/apply.sh --with auto-roll
 tools/apply.sh --status
 tools/apply.sh --restore --yes
 ```
+
+运行时回退：关闭 `Performance Optimizations`，下一次练习开始或段位切歌时生效。完整还原 637 原版程序集：`tools/apply.sh --restore --yes`。
 
 `apply.sh` 每次都把 `tools/build/source-<版本>` 重置到 `manifest.txt` 的 `base` 提交（脏工作树
 先另存为 `tools/build/source-<版本>.dirty-<时间戳>.patch`），再调用 `patch-app.sh` 重放、编译、

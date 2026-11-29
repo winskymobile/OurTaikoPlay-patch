@@ -55,8 +55,8 @@ hash() { shasum -a 256 "$1" | cut -d' ' -f1; }
   while IFS='|' read -r kind id file req title; do
     [ "$kind" = "module" ] || continue
     [ -f "$PATCHSET/$file" ] || continue
-    paths=$(grep '^+++ b/' "$PATCHSET/$file" | sed 's|^+++ b/||' | sort | paste -sd' ' -)
-    count=$(printf '%s' "$paths" | wc -w | tr -d ' ')
+    paths=$(grep '^+++ b/' "$PATCHSET/$file" | sed -e 's|^+++ b/||' -e 's/[[:space:]]*$//' | sort | paste -sd' ' -)
+    count=$(grep -c '^diff --git ' "$PATCHSET/$file")
     echo "module|$id|$file|${req:--}|$count|$(hash "$PATCHSET/$file")|$paths"
   done < "$MANIFEST"
 

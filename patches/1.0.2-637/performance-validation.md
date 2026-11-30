@@ -45,7 +45,7 @@
 - `OurTaiko.FinishedPlayModeTests`：补充语言缓存回归后的最终复跑为 241 通过、0 失败、9 跳过。
 - `tools/apply.sh --preset full --no-install --no-fetch` 成功；Core / Runtime 的 `MonoBehaviour layout breaks` 均为 0，译文检查为 473 行、84 个运行时键，`translations OK`。
 
-[完整采样数据与原始文件 SHA-256](performance-results.json)。原始 16 份 `.raw` 捕获、逐帧 CSV、采样夹具源码和日志保留在本机源码仓库的 `TestResults/profiler/`，共约 2.67 GB 原始捕获。
+[完整采样汇总及原始文件 SHA-256](performance-results.json)。验证结束后已卸载 Unity 并清理 16 份 `.raw` 原始捕获及逐帧临时文件（约 2.67 GB）；汇总数据、原文件哈希和可复现采样源码保存在本补丁仓库的 `performance-results.json` 与 `profiling/`。
 
 ## 安装确认
 

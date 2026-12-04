@@ -70,8 +70,12 @@ RUNTIME_TMP="$MANAGED/.OurTaiko.Runtime.$STAMP.tmp"
 CORE_TMP="$MANAGED/.OurTaiko.Core.$STAMP.tmp"
 cp "$RUNTIME" "$RUNTIME_TMP"
 if [ -n "$CORE" ]; then cp "$CORE" "$CORE_TMP"; fi
-osascript -e 'quit app "OurTaikoPlay"' >/dev/null 2>&1 || true
-sleep 2
+# Sending an Apple event to a stopped app can launch it just to deliver the event.
+# Only ask an existing game process to quit; --launch remains the sole launch path.
+if pgrep -f "$APP/Contents/MacOS/" >/dev/null 2>&1; then
+  osascript -e 'quit app "OurTaikoPlay"' >/dev/null 2>&1 || true
+  sleep 2
+fi
 RUNTIME_PRE="$BACKUP/OurTaiko.Runtime.pre-$STAMP.dll"
 CORE_PRE="$BACKUP/OurTaiko.Core.pre-$STAMP.dll"
 CORE_CHANGED=0

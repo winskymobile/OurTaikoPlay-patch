@@ -1,0 +1,13 @@
+# base is the upstream commit the patch applies to.
+base|dc733e756f4635e31d6973debda2bf6f4e092717
+
+# feature|number|name|title|module ids
+feature|1|complete|全量补丁（包含所有 637 功能与练习 / 段位性能优化，适配 1.0.3-670）|complete
+
+# preset|name|module ids
+preset|core|complete
+preset|full|complete
+preset|all|complete
+
+# module|id|patch file|requires|title
+module|complete|01-complete.patch||macOS 数据目录、简繁译文、选曲 / 结算 / 段位、飞出音符、BPM、平滑、窗口模式、暂停设置、自动连打、练习 / 段位低分配优化

@@ -3,9 +3,18 @@
 给已安装的 **OurTaikoPlay.app**（Unity 6000.6.7f1 / 6000.6.8f1 + Mono 后端）打补丁，
 **不需要 Unity 编辑器**。补丁按版本基线和功能清单重放，编译后运行布局与译文检查。
 
-## 1.0.3-661
+## 1.0.3-670
 
-当前补丁集为 `patches/1.0.3-661/`，基线是上游提交 `c7ec37fde71a47c9b4901978c9ec9e6fe0f38916`（nightly 1.0.3-661）。661 的登录面板、暂停 / 练习抽屉、显示设置和开场卡结构与 637 不同；补丁已把 637 的全部功能移植过去：窗口模式沿用 661 的 `DisplayWindow`，暂停抽屉新增「游戏设置」行，练习菜单跟随抽屉式布局。构建、备份、布局校验、安装状态与还原继续覆盖 Core / Runtime 两个程序集。
+当前补丁集为 `patches/1.0.3-670/`，基线是上游提交 `dc733e756f4635e31d6973debda2bf6f4e092717`（nightly 1.0.3-670）。从本机 664 的完整补丁移植，保留此前全部功能，同时保留新版搜索面板、歌曲原名显示与演奏特效层级；选曲页的原名标题和 BPM 读数同时存在。
+
+- 使用 `tools/apply.sh --preset full` 应用、编译、检查并安装；默认不启动游戏。
+- 安装前保存本版本原版 Core / Runtime，分别检查字段布局并校验译文；仅在游戏已运行时发送退出事件。
+- 演奏中按 Esc 后可在「返回选曲」上方选择「游戏设置」；已修复该入口与底部提示栏重叠的问题，普通和练习模式均预留空间。
+- 详细范围与验证限制见 [670 补丁说明](patches/1.0.3-670/README.md)。
+
+## 1.0.3-661（历史版本）
+
+补丁集位于 `patches/1.0.3-661/`，基线是上游提交 `c7ec37fde71a47c9b4901978c9ec9e6fe0f38916`（nightly 1.0.3-661）。661 的登录面板、暂停 / 练习抽屉、显示设置和开场卡结构与 637 不同；补丁已把 637 的全部功能移植过去：窗口模式沿用 661 的 `DisplayWindow`，暂停抽屉新增「游戏设置」行，练习菜单跟随抽屉式布局。构建、备份、布局校验、安装状态与还原继续覆盖 Core / Runtime 两个程序集。
 
 - 完整功能：macOS 数据目录、界面译文、结算 / 段位切图、飞出音符、BPM 读数、音符平滑、窗口模式、暂停菜单设置入口和自动连打；另含练习 / 段位低分配优化。
 - 安装前分别对 Core 与 Runtime 运行 MonoBehaviour 字段布局检查，并校验译文表。
@@ -48,7 +57,7 @@
 - 在线入口仍是 `net.ourtaiko.org` 单点登录与整站加载；入口与在线文字模块保持 511 的结构。
 - BPM 读数是可选文字模块，包含在 `core` / `full` 中，可在设置里关闭。
 
-各版本的合并补丁都在仓库根目录：`play-preferences-1.0.3-661.patch`（当前）、`play-preferences-1.0.2-637.patch`、`play-preferences-1.0.2-633.patch`、`play-preferences-1.0.2-630.patch`、`play-preferences-1.0.2-583.patch`、`play-preferences-1.0.2-580.patch`、`play-preferences-1.0.2-555.patch`、
+各版本的合并补丁都在仓库根目录：`play-preferences-1.0.3-670.patch`（当前）、`play-preferences-1.0.3-661.patch`、`play-preferences-1.0.2-637.patch`、`play-preferences-1.0.2-633.patch`、`play-preferences-1.0.2-630.patch`、`play-preferences-1.0.2-583.patch`、`play-preferences-1.0.2-580.patch`、`play-preferences-1.0.2-555.patch`、
 `play-preferences-1.0.2-553.patch`、`play-preferences-1.0.2-531.patch`、`play-preferences-1.0.1-524.patch`、
 `play-preferences-1.0.1-511.patch`、`play-preferences-1.0.1-507.patch`、`play-preferences-1.0.1-505.patch`、
 `play-preferences-1.0.1-480.patch`、`play-preferences.patch`（467 及以前）；对应的模块补丁在 `patches/<版本>/`。
@@ -78,7 +87,7 @@ tools/apply.sh --restore --yes
 跑闸门、安装。所以它不会撞上 `the source tree has local changes`，也不需要手工 `git reset`。
 没装过该版本工作树时，它会从 `../OurTaikoPlay` 克隆一份，并顺手把结算 / 段位切图用的 LFS 实体文件检出。
 
-补丁本身声明在 `patches/1.0.2-637/declaration.txt`（当前；`tools/make-declaration.sh` 生成）：app 版本、
+补丁本身声明在 `patches/1.0.3-670/declaration.txt`（当前；`tools/make-declaration.sh` 生成）：app 版本、
 基线提交、每个模块改动的文件与校验和、以及 `tools/` 下每个脚本的用途和调用方式，方便后续会话直接接手。
 
 ## 快速使用
@@ -225,7 +234,8 @@ tools/restore.sh
 ## 目录
 
 ```
-patches/1.0.3-661/                        661 的移植补丁、清单与声明
+patches/1.0.3-670/                        670 的移植补丁、清单与声明
+patches/1.0.3-661/                        661 的历史移植补丁、清单与声明
 patches/1.0.2-637/                        637 的历史移植补丁、清单与声明
 patches/1.0.2-633/                        633 的历史移植补丁、清单与声明
 patches/1.0.2-630/                        630 的历史移植补丁、清单与声明
@@ -233,7 +243,8 @@ patches/1.0.2-583/                        583 的模块补丁、清单与声明
 patches/1.0.2-580/                        580 的历史模块补丁与清单
   01–13 各模块结构同上；详见对应版本目录的 README.md
 patches/1.0.1-507 … 1.0.2-555/            旧版本的模块补丁归档（每个版本一个目录）
-play-preferences-1.0.3-661.patch          661 的合并补丁（手工重放时用）
+play-preferences-1.0.3-670.patch          670 的合并补丁（手工重放时用）
+play-preferences-1.0.3-661.patch          661 的合并补丁（存档）
 play-preferences-1.0.2-637.patch          637 的合并补丁（历史版本）
 play-preferences-1.0.2-633.patch          633 的合并补丁（历史版本）
 play-preferences-1.0.2-630.patch          630 的合并补丁（历史版本）
@@ -288,7 +299,7 @@ tools/install.sh --core tools/build/1.0.2-637/OurTaiko.Core.dll --runtime tools/
 
 ```bash
 tools/apply.sh --status      # 看版本与状态
-tools/apply.sh --launch      # 重放 + 编译 + 闸门 + 安装 + 启动
+tools/apply.sh               # 重放 + 编译 + 闸门 + 安装，不启动游戏
 ```
 
 新版本还没有对应目录时，先从其上游基线重放模块。583 的基线与命令如下（供后续版本移植时参考）：

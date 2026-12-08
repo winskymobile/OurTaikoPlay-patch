@@ -1,0 +1,13 @@
+# base is the upstream commit the patch applies to.
+base|87ede16a3260ebb7a97e21ad524200822018000e
+
+# feature|number|name|title|module ids
+feature|1|complete|全量补丁（完整移植 1.0.3-671 功能并适配 1.0.4-753）|complete
+
+# preset|name|module ids
+preset|core|complete
+preset|full|complete
+preset|all|complete
+
+# module|id|patch file|requires|title
+module|complete|01-complete.patch||macOS 数据目录、简繁译文、选曲 / 结算 / 段位、飞出音符、BPM、平滑、窗口模式、暂停设置、自动连打、练习 / 段位低分配优化

@@ -116,24 +116,47 @@ GIT_LFS_SKIP_SMUDGE=1 git -C "$TREE" reset --hard -q "$BASE"
 git -C "$TREE" clean -fdq
 say "tree      $TREE (reset to $(git -C "$TREE" rev-parse --short "$BASE"))"
 
-# The result / dan art scripts read real PNGs; checkout only the artwork they consume, and
-# hydrate it from upstream when a fresh tree still has LFS pointer files.
-if git -C "$TREE" lfs version >/dev/null 2>&1; then
-  LFS_PATHS=(Assets/OurTaiko/Art/result Assets/OurTaiko/Art/dan_select \
-    Assets/OurTaiko/Art/dan_result Assets/OurTaiko/Art/game)
-  git -C "$TREE" lfs checkout -- "${LFS_PATHS[@]}" >/dev/null 2>&1 || true
-  POINTER=$(find "$TREE/Assets/OurTaiko/Art/result" "$TREE/Assets/OurTaiko/Art/dan_select" \
-    "$TREE/Assets/OurTaiko/Art/dan_result" "$TREE/Assets/OurTaiko/Art/game" \
+# The result / dan art scripts read real PNGs. Older releases store these under Art/;
+# newer releases keep the same skin assets in the DefaultSkin submodule. In that layout,
+# expose the submodule's Graphics directory at the legacy build-helper path in this ignored
+# worktree only, then hydrate the selected LFS assets from that submodule's own remote/cache.
+ASSET_ROOT=Assets/OurTaiko/Art
+LFS_REPO=$TREE
+SKIN_SUBMODULE=Assets/OurTaiko/DefaultSkin
+if [ -f "$TREE/.gitmodules" ] && \
+  git -C "$TREE" config -f .gitmodules --get-regexp '^submodule\..*\.path$' 2>/dev/null \
+    | grep -q " $SKIN_SUBMODULE$"; then
+  step "prepare default skin assets"
+  GIT_LFS_SKIP_SMUDGE=1 git -C "$TREE" -c http.proxy= -c https.proxy= \
+    submodule update --init "$SKIN_SUBMODULE"
+  LFS_REPO=$TREE/$SKIN_SUBMODULE
+  ASSET_ROOT=$SKIN_SUBMODULE/Graphics
+  if [ ! -e "$TREE/Assets/OurTaiko/Art" ]; then
+    ln -s DefaultSkin/Graphics "$TREE/Assets/OurTaiko/Art"
+  fi
+fi
+
+LFS_PATHS=("$ASSET_ROOT/result" "$ASSET_ROOT/dan_select" \
+  "$ASSET_ROOT/dan_result" "$ASSET_ROOT/game")
+if git -C "$LFS_REPO" lfs version >/dev/null 2>&1; then
+  git -C "$LFS_REPO" lfs checkout -- "${LFS_PATHS[@]}" >/dev/null 2>&1 || true
+  POINTER=$(find "${LFS_PATHS[@]/#/$LFS_REPO/}" \
     -type f -name '*.png' -exec grep -l -m1 '^version https://git-lfs.github.com/spec/v1$' {} + 2>/dev/null | head -1 || true)
   if [ -n "$POINTER" ]; then
     if [ "$FETCH_BASE" = 1 ]; then
       say "fetch     LFS artwork used by the patch"
+      if [ "$LFS_REPO" = "$TREE" ]; then
+        LFS_REMOTE=upstream
+        LFS_INCLUDE="$ASSET_ROOT/result/**,$ASSET_ROOT/dan_select/**,$ASSET_ROOT/dan_result/**,$ASSET_ROOT/game/**"
+      else
+        LFS_REMOTE=origin
+        LFS_INCLUDE="Graphics/result/**,Graphics/dan_select/**,Graphics/dan_result/**,Graphics/game/**"
+      fi
       env -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy \
-        git -C "$TREE" -c http.proxy= -c https.proxy= lfs pull upstream \
-          --include="Assets/OurTaiko/Art/result/**,Assets/OurTaiko/Art/dan_select/**,Assets/OurTaiko/Art/dan_result/**,Assets/OurTaiko/Art/game/**"
-      git -C "$TREE" lfs checkout -- "${LFS_PATHS[@]}" >/dev/null 2>&1 || true
-      POINTER=$(find "$TREE/Assets/OurTaiko/Art/result" "$TREE/Assets/OurTaiko/Art/dan_select" \
-        "$TREE/Assets/OurTaiko/Art/dan_result" "$TREE/Assets/OurTaiko/Art/game" \
+        git -C "$LFS_REPO" -c http.proxy= -c https.proxy= lfs pull "$LFS_REMOTE" \
+          --include="$LFS_INCLUDE"
+      git -C "$LFS_REPO" lfs checkout -- "${LFS_PATHS[@]}" >/dev/null 2>&1 || true
+      POINTER=$(find "${LFS_PATHS[@]/#/$LFS_REPO/}" \
         -type f -name '*.png' -exec grep -l -m1 '^version https://git-lfs.github.com/spec/v1$' {} + 2>/dev/null | head -1 || true)
     fi
     [ -z "$POINTER" ] || die "LFS artwork is missing from the local cache; rerun without --no-fetch"

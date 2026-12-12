@@ -3,6 +3,14 @@
 给已安装的 **OurTaikoPlay.app**（Unity 6000.6.7f1 / 6000.6.8f1 + Mono 后端）打补丁，
 **不需要 Unity 编辑器**。补丁按版本基线和功能清单重放，编译后运行布局与译文检查。
 
+## 1.0.5-799
+
+当前补丁集为 `patches/1.0.5-799/`，基线是上游提交 `0d5cb96d1c2d4d8a8db1fe7b28c9bf536d18b728`（nightly 1.0.5-799）。由 1.0.4-753 完整补丁移植，并保留 799 上游的练习选项抽屉、FPS 显示设置、sent-clock 音乐同步与演奏动画。
+
+- 使用 `tools/apply.sh --preset full` 应用、编译、检查并安装；默认不启动游戏。
+- 安装前保存本版本原版 Core / Runtime，分别检查字段布局并校验译文。
+- 详细范围与验证限制见 [799 补丁说明](patches/1.0.5-799/README.md)。
+
 ## 1.0.4-753
 
 当前补丁集为 `patches/1.0.4-753/`，基线是上游提交 `87ede16a3260ebb7a97e21ad524200822018000e`（nightly 1.0.4-753）。由 671 完整补丁移植并适配 672–753 的上游变化，保留 753 新版功能和上游行为。
@@ -73,7 +81,7 @@
 - 在线入口仍是 `net.ourtaiko.org` 单点登录与整站加载；入口与在线文字模块保持 511 的结构。
 - BPM 读数是可选文字模块，包含在 `core` / `full` 中，可在设置里关闭。
 
-各版本的合并补丁都在仓库根目录：`play-preferences-1.0.4-753.patch`（当前）、`play-preferences-1.0.3-671.patch`、`play-preferences-1.0.3-670.patch`、`play-preferences-1.0.3-661.patch`、`play-preferences-1.0.2-637.patch`、`play-preferences-1.0.2-633.patch`、`play-preferences-1.0.2-630.patch`、`play-preferences-1.0.2-583.patch`、`play-preferences-1.0.2-580.patch`、`play-preferences-1.0.2-555.patch`、
+各版本的合并补丁都在仓库根目录：`play-preferences-1.0.5-799.patch`（当前）、`play-preferences-1.0.4-753.patch`、`play-preferences-1.0.3-671.patch`、`play-preferences-1.0.3-670.patch`、`play-preferences-1.0.3-661.patch`、`play-preferences-1.0.2-637.patch`、`play-preferences-1.0.2-633.patch`、`play-preferences-1.0.2-630.patch`、`play-preferences-1.0.2-583.patch`、`play-preferences-1.0.2-580.patch`、`play-preferences-1.0.2-555.patch`、
 `play-preferences-1.0.2-553.patch`、`play-preferences-1.0.2-531.patch`、`play-preferences-1.0.1-524.patch`、
 `play-preferences-1.0.1-511.patch`、`play-preferences-1.0.1-507.patch`、`play-preferences-1.0.1-505.patch`、
 `play-preferences-1.0.1-480.patch`、`play-preferences.patch`（467 及以前）；对应的模块补丁在 `patches/<版本>/`。
@@ -103,7 +111,7 @@ tools/apply.sh --restore --yes
 跑闸门、安装。所以它不会撞上 `the source tree has local changes`，也不需要手工 `git reset`。
 没装过该版本工作树时，它会从 `../OurTaikoPlay` 克隆一份，并顺手把结算 / 段位切图用的 LFS 实体文件检出。
 
-补丁本身声明在 `patches/1.0.3-671/declaration.txt`（当前；`tools/make-declaration.sh` 生成）：app 版本、
+补丁本身声明在 `patches/1.0.5-799/declaration.txt`（当前；`tools/make-declaration.sh` 生成）：app 版本、
 基线提交、每个模块改动的文件与校验和、以及 `tools/` 下每个脚本的用途和调用方式，方便后续会话直接接手。
 
 ## 快速使用
@@ -250,6 +258,7 @@ tools/restore.sh
 ## 目录
 
 ```
+patches/1.0.5-799/                        799 的移植补丁、清单与声明
 patches/1.0.4-753/                        753 的移植补丁、清单与声明
 patches/1.0.3-671/                        671 的移植补丁、清单与声明
 patches/1.0.3-670/                        670 的历史移植补丁、清单与声明
@@ -261,6 +270,7 @@ patches/1.0.2-583/                        583 的模块补丁、清单与声明
 patches/1.0.2-580/                        580 的历史模块补丁与清单
   01–13 各模块结构同上；详见对应版本目录的 README.md
 patches/1.0.1-507 … 1.0.2-555/            旧版本的模块补丁归档（每个版本一个目录）
+play-preferences-1.0.5-799.patch          799 的合并补丁（手工重放时用）
 play-preferences-1.0.3-671.patch          671 的合并补丁（手工重放时用）
 play-preferences-1.0.3-670.patch          670 的合并补丁（存档）
 play-preferences-1.0.3-661.patch          661 的合并补丁（存档）

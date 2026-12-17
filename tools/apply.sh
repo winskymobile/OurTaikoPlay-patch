@@ -121,6 +121,7 @@ say "tree      $TREE (reset to $(git -C "$TREE" rev-parse --short "$BASE"))"
 # expose the submodule's Graphics directory at the legacy build-helper path in this ignored
 # worktree only, then hydrate the selected LFS assets from that submodule's own remote/cache.
 ASSET_ROOT=Assets/OurTaiko/Art
+LFS_ASSET_ROOT=$ASSET_ROOT
 LFS_REPO=$TREE
 SKIN_SUBMODULE=Assets/OurTaiko/DefaultSkin
 if [ -f "$TREE/.gitmodules" ] && \
@@ -131,14 +132,55 @@ if [ -f "$TREE/.gitmodules" ] && \
     submodule update --init "$SKIN_SUBMODULE"
   LFS_REPO=$TREE/$SKIN_SUBMODULE
   ASSET_ROOT=$SKIN_SUBMODULE/Graphics
+  LFS_ASSET_ROOT=Graphics
   if [ ! -e "$TREE/Assets/OurTaiko/Art" ]; then
+    EXCLUDE=$(git -C "$TREE" rev-parse --path-format=absolute --git-path info/exclude)
+    mkdir -p "$(dirname "$EXCLUDE")"
+    if ! grep -Fqx '/Assets/OurTaiko/Art' "$EXCLUDE" 2>/dev/null; then
+      printf '%s\n' '/Assets/OurTaiko/Art' >> "$EXCLUDE"
+    fi
     ln -s DefaultSkin/Graphics "$TREE/Assets/OurTaiko/Art"
   fi
 fi
 
-LFS_PATHS=("$ASSET_ROOT/result" "$ASSET_ROOT/dan_select" \
-  "$ASSET_ROOT/dan_result" "$ASSET_ROOT/game")
+# Result and dan art sources read by tools/make-result-art.py and tools/make-dan-exam-art.py.
+LFS_PATHS=(
+  "$LFS_ASSET_ROOT/result/score/difficulty.png"
+  "$LFS_ASSET_ROOT/result/score/max_combo_ja.png"
+  "$LFS_ASSET_ROOT/result/score/score_shinuchi_ja.png"
+  "$LFS_ASSET_ROOT/result/gauge/clear_ja.png"
+  "$LFS_ASSET_ROOT/result/gauge/clear_dark_ja.png"
+)
+for name in gauge judgeperfect judgegood judgebad hit score combo roll; do
+  LFS_PATHS+=("$LFS_ASSET_ROOT/dan_result/exam_info/exam_$name.png" "$LFS_ASSET_ROOT/game/dan_info/exam_play_$name.png")
+done
+LFS_PATHS+=(
+  "$LFS_ASSET_ROOT/dan_select/confirm_box/confirmation_text.png"
+  "$LFS_ASSET_ROOT/dan_select/confirm_box/yes.png"
+  "$LFS_ASSET_ROOT/dan_select/confirm_box/no.png"
+  "$LFS_ASSET_ROOT/dan_select/yellow_box/exam_header.png"
+)
 if git -C "$LFS_REPO" lfs version >/dev/null 2>&1; then
+  git -C "$LFS_REPO" lfs checkout -- "${LFS_PATHS[@]}" >/dev/null 2>&1 || true
+  # The older source checkout may already have these same content-addressed LFS objects.
+  # Reuse them for the skin submodule before requesting any missing objects from its remote.
+  if [ "$LFS_REPO" != "$TREE" ]; then
+    SOURCE_LFS=$(git -C "$SRC" rev-parse --path-format=absolute --git-path lfs/objects 2>/dev/null || true)
+    TARGET_LFS=$(git -C "$LFS_REPO" rev-parse --path-format=absolute --git-path lfs/objects)
+    if [ -n "$SOURCE_LFS" ] && [ -d "$SOURCE_LFS" ]; then
+      while IFS= read -r pointer; do
+        oid=$(sed -n 's/^oid sha256://p' "$pointer" | head -1)
+        [ -n "$oid" ] || continue
+        source_object="$SOURCE_LFS/${oid:0:2}/${oid:2:2}/$oid"
+        target_object="$TARGET_LFS/${oid:0:2}/${oid:2:2}/$oid"
+        if [ ! -f "$target_object" ] && [ -f "$source_object" ]; then
+          mkdir -p "$(dirname "$target_object")"
+          cp "$source_object" "$target_object"
+        fi
+      done < <(find "${LFS_PATHS[@]/#/$LFS_REPO/}" -type f -name '*.png' \
+        -exec grep -l -m1 '^version https://git-lfs.github.com/spec/v1$' {} + 2>/dev/null)
+    fi
+  fi
   git -C "$LFS_REPO" lfs checkout -- "${LFS_PATHS[@]}" >/dev/null 2>&1 || true
   POINTER=$(find "${LFS_PATHS[@]/#/$LFS_REPO/}" \
     -type f -name '*.png' -exec grep -l -m1 '^version https://git-lfs.github.com/spec/v1$' {} + 2>/dev/null | head -1 || true)
@@ -147,11 +189,11 @@ if git -C "$LFS_REPO" lfs version >/dev/null 2>&1; then
       say "fetch     LFS artwork used by the patch"
       if [ "$LFS_REPO" = "$TREE" ]; then
         LFS_REMOTE=upstream
-        LFS_INCLUDE="$ASSET_ROOT/result/**,$ASSET_ROOT/dan_select/**,$ASSET_ROOT/dan_result/**,$ASSET_ROOT/game/**"
       else
         LFS_REMOTE=origin
-        LFS_INCLUDE="Graphics/result/**,Graphics/dan_select/**,Graphics/dan_result/**,Graphics/game/**"
       fi
+      LFS_INCLUDE=$(printf '%s,' "${LFS_PATHS[@]}")
+      LFS_INCLUDE=${LFS_INCLUDE%,}
       env -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy \
         git -C "$LFS_REPO" -c http.proxy= -c https.proxy= lfs pull "$LFS_REMOTE" \
           --include="$LFS_INCLUDE"
@@ -161,6 +203,11 @@ if git -C "$LFS_REPO" lfs version >/dev/null 2>&1; then
     fi
     [ -z "$POINTER" ] || die "LFS artwork is missing from the local cache; rerun without --no-fetch"
   fi
+fi
+if [ "$LFS_REPO" != "$TREE" ]; then
+  # Materialized LFS blobs hash back to the committed pointer; refresh their index stat data
+  # so Git does not treat the initialized skin submodule as a modified source tree.
+  git -C "$LFS_REPO" add -u
 fi
 
 args=(--app "$APP" --source "$TREE" --patchset "$PATCHSET" --no-fetch)

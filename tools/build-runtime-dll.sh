@@ -52,7 +52,7 @@ for art in "$ART"/exam_*.png "$ART"/confirm_*.png; do
   [ -f "$art" ] && RESOURCES+=("-resource:$art,OurTaiko.Art.$(basename "$art")")
 done
 
-COMMON_FLAGS=(-nologo -target:library -langversion:9 -nostdlib -optimize+ -debug- \
+COMMON_FLAGS=(-nologo -target:library -langversion:9 -nostdlib -optimize+ -debug- -unsafe \
   -define:UNITY_2023_3_OR_NEWER -define:UNITY_6000_0_OR_NEWER \
   -define:UNITY_STANDALONE -define:UNITY_STANDALONE_OSX -define:ENABLE_MONO)
 

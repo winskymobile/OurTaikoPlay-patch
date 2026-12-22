@@ -3,9 +3,17 @@
 给已安装的 **OurTaikoPlay.app**（Unity 6000.6.7f1 / 6000.6.8f1 + Mono 后端）打补丁，
 **不需要 Unity 编辑器**。补丁按版本基线和功能清单重放，编译后运行布局与译文检查。
 
-## 1.0.5-855
+## 1.0.5-858
 
-当前补丁集为 `patches/1.0.5-855/`，基线是上游提交 `66eb08460c1453b3a785e10a55ec84aab55ed1ef`（nightly 1.0.5-855）。由 851 完整补丁直接移植，保留 852–855 上游的 Don 演出修正、UI 字体材质修复和在线歌单 / 分类多语言命名等改动。
+当前补丁集为 `patches/1.0.5-858/`，基线是上游提交 `05c0c889fb1f1cc4b2f5e1ecd38bf04978a7d095`（nightly 1.0.5-858）。由 855 完整补丁移植，适配 856–858 的服务器线路切换、在线设置与演出帧耗时优化等上游变化。
+
+- 使用 `tools/apply.sh --preset full` 应用、编译、检查并安装；默认不启动游戏。
+- 安装前保存本版本原版 Core / Runtime，分别检查字段布局并校验译文。
+- 详细范围与验证限制见 [858 补丁说明](patches/1.0.5-858/README.md)。
+
+## 1.0.5-855（历史版本）
+
+补丁集位于 `patches/1.0.5-855/`，基线是上游提交 `66eb08460c1453b3a785e10a55ec84aab55ed1ef`（nightly 1.0.5-855）。由 851 完整补丁直接移植，保留 852–855 上游的 Don 演出修正、UI 字体材质修复和在线歌单 / 分类多语言命名等改动。
 
 - 使用 `tools/apply.sh --preset full` 应用、编译、检查并安装；默认不启动游戏。
 - 安装前保存本版本原版 Core / Runtime，分别检查字段布局并校验译文。
@@ -116,7 +124,7 @@
 各版本的历史合并补丁都在仓库根目录：`play-preferences-1.0.5-799.patch`、`play-preferences-1.0.4-753.patch`、`play-preferences-1.0.3-671.patch`、`play-preferences-1.0.3-670.patch`、`play-preferences-1.0.3-661.patch`、`play-preferences-1.0.2-637.patch`、`play-preferences-1.0.2-633.patch`、`play-preferences-1.0.2-630.patch`、`play-preferences-1.0.2-583.patch`、`play-preferences-1.0.2-580.patch`、`play-preferences-1.0.2-555.patch`、
 `play-preferences-1.0.2-553.patch`、`play-preferences-1.0.2-531.patch`、`play-preferences-1.0.1-524.patch`、
 `play-preferences-1.0.1-511.patch`、`play-preferences-1.0.1-507.patch`、`play-preferences-1.0.1-505.patch`、
-`play-preferences-1.0.1-480.patch`、`play-preferences.patch`（467 及以前）；对应的模块补丁在 `patches/<版本>/`。826 起（含 844、851、855）的完整补丁直接使用 `patches/<版本>/01-complete.patch`。
+`play-preferences-1.0.1-480.patch`、`play-preferences.patch`（467 及以前）；对应的模块补丁在 `patches/<版本>/`。826 起（含 844、851、855、858）的完整补丁直接使用 `patches/<版本>/01-complete.patch`。
 
 ## 一键执行
 
@@ -143,7 +151,7 @@ tools/apply.sh --restore --yes
 跑闸门、安装。所以它不会撞上 `the source tree has local changes`，也不需要手工 `git reset`。
 没装过该版本工作树时，它会从 `../OurTaikoPlay` 克隆一份，并顺手把结算 / 段位切图用的 LFS 实体文件检出。
 
-补丁本身声明在 `patches/1.0.5-855/declaration.txt`（当前；`tools/make-declaration.sh` 生成）：app 版本、
+补丁本身声明在 `patches/1.0.5-858/declaration.txt`（当前；`tools/make-declaration.sh` 生成）：app 版本、
 基线提交、每个模块改动的文件与校验和、以及 `tools/` 下每个脚本的用途和调用方式，方便后续会话直接接手。
 
 ## 快速使用
@@ -290,6 +298,7 @@ tools/restore.sh
 ## 目录
 
 ```
+patches/1.0.5-858/                        858 的移植补丁、清单与声明
 patches/1.0.5-855/                        855 的移植补丁、清单与声明
 patches/1.0.5-851/                        851 的移植补丁、清单与声明
 patches/1.0.5-844/                        844 的移植补丁、清单与声明

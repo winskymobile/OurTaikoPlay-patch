@@ -1,0 +1,253 @@
+diff --git a/Assets/OurTaiko/Runtime/Play/LaneSprite.cs b/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
+index cbcc6b08..3476734f 100644
+--- a/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
++++ b/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
+@@ -48,6 +48,8 @@ void Fit()
+             if (source == null) return;
+             var bounds = rect.rect;
+             var size = bounds.size;
++            // A rect created this frame can still report an empty rect before the canvas lays out.
++            if (size.x < 1f || size.y < 1f) size = rect.sizeDelta;
+             var pixels = source.rect.size;
+             var child = spriteRenderer.transform;
+             child.localScale = new Vector3(size.x * source.pixelsPerUnit / pixels.x,
+diff --git a/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs b/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
+index 4e80beee..9ecce778 100644
+--- a/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
++++ b/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
+@@ -29,7 +29,15 @@ public Material Material
+         {
+             get
+             {
+-                if (material == null) material = new Material(sourceMaterial) { name = name + " Clip" };
++                if (material == null)
++                {
++                    material = sourceMaterial != null
++                        ? new Material(sourceMaterial)
++                        : new Material(Shader.Find("OurTaiko/Lane Sprite"));
++                    material.name = name + " Clip";
++                    if (clipRect == null)
++                        material.SetVector(ClipId, new Vector4(-Unbounded, -Unbounded, Unbounded, Unbounded));
++                }
+                 return material;
+             }
+         }
+diff --git a/Assets/OurTaiko/Runtime/Play/NoteArcView.cs b/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
+index 3ae64b09..8511f8f9 100644
+--- a/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
++++ b/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
+@@ -19,16 +19,19 @@ public sealed class NoteArcView : MonoBehaviour
+         public int VisibleSparkCount { get; private set; }
+ 
+         const float NoteSize = 192;
+-        readonly List<Arc> active = new List<Arc>(), pool = new List<Arc>();
++        readonly List<Arc> active = new List<Arc>(), imagePool = new List<Arc>(), spritePool = new List<Arc>();
++        LaneSpriteLayer spriteLayer;
+ 
+         sealed class Arc
+         {
+             public RectTransform Root;
+             public UnityEngine.UI.Image Image;
++            public LaneSprite Sprite;
+             public double Start;
+             public bool Big;
+             /// <summary>Where the judge was when the note was hit, relative to its home (lane-local, y down).</summary>
+             public double StartDx, StartDy;
++            public bool UsesSprite => Sprite != null;
+         }
+ 
+         public int ActiveCount => active.Count;
+@@ -39,20 +42,13 @@ sealed class Arc
+         /// </summary>
+         public void Spawn(Sprite sprite, bool big, double time, double startDx = 0, double startDy = 0)
+         {
++            bool sprites = UseSprites();
++            var pool = sprites ? spritePool : imagePool;
+             Arc arc;
+             if (pool.Count > 0) { arc = pool[pool.Count - 1]; pool.RemoveAt(pool.Count - 1); }
+-            else
+-            {
+-                var root = new GameObject("NoteArc", typeof(RectTransform)).GetComponent<RectTransform>();
+-                root.SetParent(transform, false);
+-                root.anchorMin = root.anchorMax = new Vector2(0, 1);
+-                root.pivot = new Vector2(0.5f, 0.5f);
+-                root.sizeDelta = new Vector2(NoteSize, NoteSize);
+-                var image = root.gameObject.AddComponent<UnityEngine.UI.Image>();
+-                image.raycastTarget = false;
+-                arc = new Arc { Root = root, Image = image };
+-            }
+-            arc.Image.sprite = sprite;
++            else arc = sprites ? CreateSpriteArc() : CreateImageArc();
++            if (arc.Image != null) arc.Image.sprite = sprite;
++            if (arc.Sprite != null) arc.Sprite.sprite = sprite;
+             arc.Start = time;
+             arc.Big = big;
+             arc.StartDx = startDx; arc.StartDy = startDy;
+@@ -63,9 +59,57 @@ public void Spawn(Sprite sprite, bool big, double time, double startDx = 0, doub
+             Place(arc, 0);
+         }
+ 
++        bool UseSprites() => SettingManager.Instance != null
++            && SettingManager.Instance.Settings.display.FlyingNoteDraw == DisplaySettings.FlyingSprite;
++
++        Arc CreateImageArc()
++        {
++            var root = new GameObject("NoteArc", typeof(RectTransform)).GetComponent<RectTransform>();
++            root.SetParent(transform, false);
++            root.anchorMin = root.anchorMax = new Vector2(0, 1);
++            root.pivot = new Vector2(0.5f, 0.5f);
++            root.sizeDelta = new Vector2(NoteSize, NoteSize);
++            var image = root.gameObject.AddComponent<UnityEngine.UI.Image>();
++            image.raycastTarget = false;
++            return new Arc { Root = root, Image = image };
++        }
++
++        // Sprites live on a transform with no CanvasRenderer, so moving them does not rebuild the UI.
++        Arc CreateSpriteArc()
++        {
++            var root = new GameObject("NoteArcSprite", typeof(RectTransform)).GetComponent<RectTransform>();
++            root.SetParent(transform, false);
++            root.anchorMin = root.anchorMax = new Vector2(0, 1);
++            root.pivot = new Vector2(0.5f, 0.5f);
++            root.sizeDelta = new Vector2(NoteSize, NoteSize);
++            var sprite = root.gameObject.AddComponent<LaneSprite>();
++            // Share the lane's material. A new SortingGroup keeps these notes above the lane
++            // without joining the interface canvas that redraws every moving image.
++            var layer = SpriteLayer();
++            sprite.Initialize(layer, null, 40);
++            var group = root.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
++            group.sortingOrder = 40;
++            return new Arc { Root = root, Sprite = sprite };
++        }
++
++        LaneSpriteLayer SpriteLayer()
++        {
++            if (spriteLayer != null) return spriteLayer;
++            var host = new GameObject("FlyingNoteSprites");
++            host.transform.SetParent(transform, false);
++            spriteLayer = host.AddComponent<LaneSpriteLayer>();
++            var laneLayer = lane != null ? lane.GetComponentInChildren<LaneSpriteLayer>() : null;
++            if (laneLayer != null) spriteLayer.sourceMaterial = laneLayer.sourceMaterial;
++            return spriteLayer;
++        }
++
+         public void ResetDisplay()
+         {
+-            foreach (var arc in active) { arc.Root.gameObject.SetActive(false); pool.Add(arc); }
++            foreach (var arc in active)
++            {
++                arc.Root.gameObject.SetActive(false);
++                (arc.UsesSprite ? spritePool : imagePool).Add(arc);
++            }
+             active.Clear();
+             trails.Clear();
+             HideUnusedSparks(0);
+@@ -80,8 +124,10 @@ public void ShowTime(double time)
+                 double elapsed = time - arc.Start;
+                 if (!NoteArcPath.IsFinished(elapsed)) { Place(arc, NoteArcPath.Progress(elapsed)); continue; }
+                 arc.Root.gameObject.SetActive(false);
+-                pool.Add(arc); active.RemoveAt(i--);
+-                if (gaugeHitEffect != null) gaugeHitEffect.Play(arc.Image.sprite, arc.Big, arc.Start + NoteArcPath.Duration);
++                Sprite finished = arc.Image != null ? arc.Image.sprite : arc.Sprite.sprite;
++                (arc.UsesSprite ? spritePool : imagePool).Add(arc);
++                active.RemoveAt(i--);
++                if (gaugeHitEffect != null) gaugeHitEffect.Play(finished, arc.Big, arc.Start + NoteArcPath.Duration);
+             }
+             ShowTrails(time);
+             if (gaugeHitEffect != null) gaugeHitEffect.ShowTime(time);
+diff --git a/Assets/OurTaiko/Runtime/Settings/GameSettings.cs b/Assets/OurTaiko/Runtime/Settings/GameSettings.cs
+index 88fb823d..26d11f3f 100644
+--- a/Assets/OurTaiko/Runtime/Settings/GameSettings.cs
++++ b/Assets/OurTaiko/Runtime/Settings/GameSettings.cs
+@@ -44,6 +44,7 @@ public static GameSettings FromJson(string json)
+             settings.play.drumPadSizePercent = settings.play.DrumPadSizePercent;
+             settings.play.defaultOptions = settings.play.DefaultOptions;
+             settings.display ??= new DisplaySettings();
++            settings.display.flyingNoteDraw = settings.display.FlyingNoteDraw;
+             settings.display.flyingAmount = settings.display.FlyingAmount;
+             settings.audio ??= new AudioOptions();
+             settings.audio.volume ??= new SoundVolumes();
+@@ -248,6 +249,10 @@ public sealed class DisplaySettings
+         public WindowMode WindowMode => Enum.IsDefined(typeof(WindowMode), windowMode) ? windowMode : WindowMode.Windowed;
+         public Vector2Int WindowSize => new(windowWidth, windowHeight);
+ 
++        // 0: today's interface images. 1: sprites. Anything else is treated as 0.
++        public const int FlyingCurrent = 0, FlyingSprite = 1;
++        public int flyingNoteDraw = FlyingCurrent;
++        public int FlyingNoteDraw => flyingNoteDraw == FlyingSprite ? FlyingSprite : FlyingCurrent;
+         // 0: every hit flies. 1: normal notes fly, drumroll hits do not. 2: nothing flies.
+         public const int FlyingHigh = 0, FlyingMedium = 1, FlyingLow = 2;
+         public int flyingAmount = FlyingHigh;
+diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
+index f259bad5..1a848f74 100644
+--- a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
++++ b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
+@@ -366,7 +366,11 @@ static IReadOnlyList<SettingGroup> Display(SoundPlatform platform, DisplaySettin
+             groups.Add(new SettingGroup(T("display.group.lyrics"),
+                 SettingRow.Toggle("lyrics", T("display.lyrics"), T("display.lyricsDesc"),
+                     s => s.display.lyrics, (s, on) => s.display.lyrics = on)));
+-            groups.Add(new SettingGroup("Flying Amount",
++            groups.Add(new SettingGroup("Flying Notes",
++                SettingRow.Choice("flying-notes", "Flying Notes",
++                    "Images draws each flying note as an interface image. Sprites uses the same drawing as the notes on the lane, still one note for every hit.",
++                    new[] { "Images", "Sprite" },
++                    s => s.display.FlyingNoteDraw, (s, i) => s.display.flyingNoteDraw = i),
+                 SettingRow.Choice("flying-amount", "Flying Amount",
+                     "High: every hit flies. Medium: normal notes fly, drumroll hits do not. Low: nothing flies.",
+                     new[] { "High", "Medium", "Low" },
+diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs
+new file mode 100644
+index 00000000..7482c21d
+--- /dev/null
++++ b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs
+@@ -0,0 +1,42 @@
++using NUnit.Framework;
++
++namespace OurTaiko.Tests
++{
++    public sealed class FlyingNoteDrawTests
++    {
++        [Test]
++        public void MissingAndUnknownValuesStayOnTheCurrentDrawing()
++        {
++            Assert.That(new GameSettings().display.FlyingNoteDraw, Is.EqualTo(DisplaySettings.FlyingCurrent));
++            Assert.That(GameSettings.FromJson("{}").display.FlyingNoteDraw, Is.EqualTo(DisplaySettings.FlyingCurrent));
++            Assert.That(GameSettings.FromJson("{\"display\":{\"flyingNoteDraw\":9}}").display.FlyingNoteDraw,
++                Is.EqualTo(DisplaySettings.FlyingCurrent));
++        }
++
++        [Test]
++        public void FlyingAmountDefaultsToHighAndMediumSkipsDrumrollsOnly()
++        {
++            var display = new DisplaySettings();
++            Assert.That(display.FlyingAmount, Is.EqualTo(DisplaySettings.FlyingHigh));
++            Assert.That(display.Flies(false) && display.Flies(true), Is.True);
++            Assert.That(GameSettings.FromJson("{\"display\":{\"flyingAmount\":9}}").display.FlyingAmount,
++                Is.EqualTo(DisplaySettings.FlyingHigh));
++            display.flyingAmount = DisplaySettings.FlyingMedium;
++            Assert.That(display.Flies(false), Is.True);
++            Assert.That(display.Flies(true), Is.False);
++            display.flyingAmount = DisplaySettings.FlyingLow;
++            Assert.That(display.Flies(false) || display.Flies(true), Is.False);
++        }
++
++        [Test]
++        public void TheChosenDrawingAndAmountSurviveJson()
++        {
++            var settings = new GameSettings();
++            settings.display.flyingNoteDraw = DisplaySettings.FlyingSprite;
++            settings.display.flyingAmount = DisplaySettings.FlyingLow;
++            var loaded = GameSettings.FromJson(settings.ToJson());
++            Assert.That(loaded.display.FlyingNoteDraw, Is.EqualTo(DisplaySettings.FlyingSprite));
++            Assert.That(loaded.display.FlyingAmount, Is.EqualTo(DisplaySettings.FlyingLow));
++        }
++    }
++}
+diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs.meta b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs.meta
+new file mode 100644
+index 00000000..6f35e60f
+--- /dev/null
++++ b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 7b2bc9e7f2d84f0b9e2b5c6a1d3f4e8a

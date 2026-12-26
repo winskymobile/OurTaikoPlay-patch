@@ -581,6 +581,85 @@ index d75ba79e..95eb43dd 100644
          public void Move(int direction, double now)
          {
              Update(now);
+diff --git a/Assets/OurTaiko/Runtime/Core/SongDefinition.cs b/Assets/OurTaiko/Runtime/Core/SongDefinition.cs
+index 0e76728a..e670a4f2 100644
+--- a/Assets/OurTaiko/Runtime/Core/SongDefinition.cs
++++ b/Assets/OurTaiko/Runtime/Core/SongDefinition.cs
+@@ -126,6 +126,74 @@ public TaikoChart ParseBlock(string blockCourse, string side)
+         /// Online charts lose their headers when they are made playable; the server keeps it.
+         /// </summary>
+         public double MovieOffset() => onlineChart != null ? onlineChart.MovieOffset : chart != null ? ReadInfo().MovieOffset : 0;
++        string bpmRangeText;
++        [System.NonSerialized] double bpmRangeMin, bpmRangeMax;
++        /// <summary>
++        /// The lowest and highest BPM written in the chart (header BPM and #BPMCHANGE), cached per
++        /// chart text. Online songs before their chart is downloaded only have the server's value.
++        /// </summary>
++        public void BpmRange(double fallback, out double min, out double max)
++        {
++            string text = chart != null ? chart.text : null;
++            if (text != null)
++            {
++                if (bpmRangeText != text)
++                {
++                    ScanBpm(text, onlineChart != null ? onlineChart.Bpm : fallback, out bpmRangeMin, out bpmRangeMax);
++                    bpmRangeText = text;
++                }
++                min = bpmRangeMin; max = bpmRangeMax;
++                return;
++            }
++            min = max = onlineChart != null ? onlineChart.Bpm : fallback;
++        }
++        static void ScanBpm(string text, double fallback, out double min, out double max)
++        {
++            min = max = 0;
++            IncludeBpm(fallback, ref min, ref max);
++            if (!string.IsNullOrEmpty(text))
++            {
++                int start = 0;
++                while (start < text.Length)
++                {
++                    int end = text.IndexOf('\n', start);
++                    if (end < 0) end = text.Length;
++                    string line = text.Substring(start, end - start).Trim();
++                    start = end + 1;
++                    int comment = line.IndexOf("//", System.StringComparison.Ordinal);
++                    if (comment >= 0) line = line.Substring(0, comment).TrimEnd();
++                    if (line.Length == 0) continue;
++                    string body = line[0] == '#' ? line.Substring(1) : line;
++                    if (body.StartsWith("BPMCHANGE", System.StringComparison.OrdinalIgnoreCase))
++                    {
++                        if (TryBpmNumber(body, 9, out double value)) IncludeBpm(value, ref min, ref max);
++                    }
++                    else if (body.StartsWith("BPM:", System.StringComparison.OrdinalIgnoreCase))
++                    {
++                        if (TryBpmNumber(body, 4, out double value)) IncludeBpm(value, ref min, ref max);
++                    }
++                }
++            }
++            if (min <= 0) min = max = 0;
++        }
++        static bool TryBpmNumber(string line, int start, out double value)
++        {
++            value = 0;
++            int i = start;
++            while (i < line.Length && (line[i] == ' ' || line[i] == '\t')) i++;
++            int begin = i;
++            while (i < line.Length && (char.IsDigit(line[i]) || line[i] == '.' || line[i] == '+' || line[i] == '-')) i++;
++            if (i == begin) return false;
++            return double.TryParse(line.Substring(begin, i - begin), System.Globalization.NumberStyles.Float,
++                    System.Globalization.CultureInfo.InvariantCulture, out value)
++                && !double.IsNaN(value) && !double.IsInfinity(value) && value > 0;
++        }
++        static void IncludeBpm(double value, ref double min, ref double max)
++        {
++            if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0) return;
++            if (min <= 0 || value < min) min = value;
++            if (max <= 0 || value > max) max = value;
++        }
+         /// <summary>
+         /// What the screens show of the song.
+         /// Display metadata is separate from the parsed chart and score identity. Online songs take it
 diff --git a/Assets/OurTaiko/Runtime/Online/OnlineManager.cs b/Assets/OurTaiko/Runtime/Online/OnlineManager.cs
 index 41cb25f9..05a9a790 100644
 --- a/Assets/OurTaiko/Runtime/Online/OnlineManager.cs
@@ -846,163 +925,6 @@ index 026276f0..58ebc8cb 100644
          void ShowBetweenText(string text, string sub)
          {
              view.betweenTitle.text = text;
-diff --git a/Assets/OurTaiko/Runtime/Play/LaneSprite.cs b/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
-index cbcc6b08..3476734f 100644
---- a/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
-+++ b/Assets/OurTaiko/Runtime/Play/LaneSprite.cs
-@@ -48,6 +48,8 @@ void Fit()
-             if (source == null) return;
-             var bounds = rect.rect;
-             var size = bounds.size;
-+            // A rect created this frame can still report an empty rect before the canvas lays out.
-+            if (size.x < 1f || size.y < 1f) size = rect.sizeDelta;
-             var pixels = source.rect.size;
-             var child = spriteRenderer.transform;
-             child.localScale = new Vector3(size.x * source.pixelsPerUnit / pixels.x,
-diff --git a/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs b/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
-index 4e80beee..9ecce778 100644
---- a/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
-+++ b/Assets/OurTaiko/Runtime/Play/LaneSpriteLayer.cs
-@@ -29,7 +29,15 @@ public Material Material
-         {
-             get
-             {
--                if (material == null) material = new Material(sourceMaterial) { name = name + " Clip" };
-+                if (material == null)
-+                {
-+                    material = sourceMaterial != null
-+                        ? new Material(sourceMaterial)
-+                        : new Material(Shader.Find("OurTaiko/Lane Sprite"));
-+                    material.name = name + " Clip";
-+                    if (clipRect == null)
-+                        material.SetVector(ClipId, new Vector4(-Unbounded, -Unbounded, Unbounded, Unbounded));
-+                }
-                 return material;
-             }
-         }
-diff --git a/Assets/OurTaiko/Runtime/Play/NoteArcView.cs b/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
-index 3ae64b09..8511f8f9 100644
---- a/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
-+++ b/Assets/OurTaiko/Runtime/Play/NoteArcView.cs
-@@ -19,16 +19,19 @@ public sealed class NoteArcView : MonoBehaviour
-         public int VisibleSparkCount { get; private set; }
- 
-         const float NoteSize = 192;
--        readonly List<Arc> active = new List<Arc>(), pool = new List<Arc>();
-+        readonly List<Arc> active = new List<Arc>(), imagePool = new List<Arc>(), spritePool = new List<Arc>();
-+        LaneSpriteLayer spriteLayer;
- 
-         sealed class Arc
-         {
-             public RectTransform Root;
-             public UnityEngine.UI.Image Image;
-+            public LaneSprite Sprite;
-             public double Start;
-             public bool Big;
-             /// <summary>Where the judge was when the note was hit, relative to its home (lane-local, y down).</summary>
-             public double StartDx, StartDy;
-+            public bool UsesSprite => Sprite != null;
-         }
- 
-         public int ActiveCount => active.Count;
-@@ -39,20 +42,13 @@ sealed class Arc
-         /// </summary>
-         public void Spawn(Sprite sprite, bool big, double time, double startDx = 0, double startDy = 0)
-         {
-+            bool sprites = UseSprites();
-+            var pool = sprites ? spritePool : imagePool;
-             Arc arc;
-             if (pool.Count > 0) { arc = pool[pool.Count - 1]; pool.RemoveAt(pool.Count - 1); }
--            else
--            {
--                var root = new GameObject("NoteArc", typeof(RectTransform)).GetComponent<RectTransform>();
--                root.SetParent(transform, false);
--                root.anchorMin = root.anchorMax = new Vector2(0, 1);
--                root.pivot = new Vector2(0.5f, 0.5f);
--                root.sizeDelta = new Vector2(NoteSize, NoteSize);
--                var image = root.gameObject.AddComponent<UnityEngine.UI.Image>();
--                image.raycastTarget = false;
--                arc = new Arc { Root = root, Image = image };
--            }
--            arc.Image.sprite = sprite;
-+            else arc = sprites ? CreateSpriteArc() : CreateImageArc();
-+            if (arc.Image != null) arc.Image.sprite = sprite;
-+            if (arc.Sprite != null) arc.Sprite.sprite = sprite;
-             arc.Start = time;
-             arc.Big = big;
-             arc.StartDx = startDx; arc.StartDy = startDy;
-@@ -63,9 +59,57 @@ public void Spawn(Sprite sprite, bool big, double time, double startDx = 0, doub
-             Place(arc, 0);
-         }
- 
-+        bool UseSprites() => SettingManager.Instance != null
-+            && SettingManager.Instance.Settings.display.FlyingNoteDraw == DisplaySettings.FlyingSprite;
-+
-+        Arc CreateImageArc()
-+        {
-+            var root = new GameObject("NoteArc", typeof(RectTransform)).GetComponent<RectTransform>();
-+            root.SetParent(transform, false);
-+            root.anchorMin = root.anchorMax = new Vector2(0, 1);
-+            root.pivot = new Vector2(0.5f, 0.5f);
-+            root.sizeDelta = new Vector2(NoteSize, NoteSize);
-+            var image = root.gameObject.AddComponent<UnityEngine.UI.Image>();
-+            image.raycastTarget = false;
-+            return new Arc { Root = root, Image = image };
-+        }
-+
-+        // Sprites live on a transform with no CanvasRenderer, so moving them does not rebuild the UI.
-+        Arc CreateSpriteArc()
-+        {
-+            var root = new GameObject("NoteArcSprite", typeof(RectTransform)).GetComponent<RectTransform>();
-+            root.SetParent(transform, false);
-+            root.anchorMin = root.anchorMax = new Vector2(0, 1);
-+            root.pivot = new Vector2(0.5f, 0.5f);
-+            root.sizeDelta = new Vector2(NoteSize, NoteSize);
-+            var sprite = root.gameObject.AddComponent<LaneSprite>();
-+            // Share the lane's material. A new SortingGroup keeps these notes above the lane
-+            // without joining the interface canvas that redraws every moving image.
-+            var layer = SpriteLayer();
-+            sprite.Initialize(layer, null, 40);
-+            var group = root.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
-+            group.sortingOrder = 40;
-+            return new Arc { Root = root, Sprite = sprite };
-+        }
-+
-+        LaneSpriteLayer SpriteLayer()
-+        {
-+            if (spriteLayer != null) return spriteLayer;
-+            var host = new GameObject("FlyingNoteSprites");
-+            host.transform.SetParent(transform, false);
-+            spriteLayer = host.AddComponent<LaneSpriteLayer>();
-+            var laneLayer = lane != null ? lane.GetComponentInChildren<LaneSpriteLayer>() : null;
-+            if (laneLayer != null) spriteLayer.sourceMaterial = laneLayer.sourceMaterial;
-+            return spriteLayer;
-+        }
-+
-         public void ResetDisplay()
-         {
--            foreach (var arc in active) { arc.Root.gameObject.SetActive(false); pool.Add(arc); }
-+            foreach (var arc in active)
-+            {
-+                arc.Root.gameObject.SetActive(false);
-+                (arc.UsesSprite ? spritePool : imagePool).Add(arc);
-+            }
-             active.Clear();
-             trails.Clear();
-             HideUnusedSparks(0);
-@@ -80,8 +124,10 @@ public void ShowTime(double time)
-                 double elapsed = time - arc.Start;
-                 if (!NoteArcPath.IsFinished(elapsed)) { Place(arc, NoteArcPath.Progress(elapsed)); continue; }
-                 arc.Root.gameObject.SetActive(false);
--                pool.Add(arc); active.RemoveAt(i--);
--                if (gaugeHitEffect != null) gaugeHitEffect.Play(arc.Image.sprite, arc.Big, arc.Start + NoteArcPath.Duration);
-+                Sprite finished = arc.Image != null ? arc.Image.sprite : arc.Sprite.sprite;
-+                (arc.UsesSprite ? spritePool : imagePool).Add(arc);
-+                active.RemoveAt(i--);
-+                if (gaugeHitEffect != null) gaugeHitEffect.Play(finished, arc.Big, arc.Start + NoteArcPath.Duration);
-             }
-             ShowTrails(time);
-             if (gaugeHitEffect != null) gaugeHitEffect.ShowTime(time);
 diff --git a/Assets/OurTaiko/Runtime/Play/NoteLaneRenderer.cs b/Assets/OurTaiko/Runtime/Play/NoteLaneRenderer.cs
 index 6027ae44..c785b1be 100644
 --- a/Assets/OurTaiko/Runtime/Play/NoteLaneRenderer.cs
@@ -1190,10 +1112,10 @@ index b630e363..17739354 100644
              foreach (var press in InputManager.PlayerPresses)
              {
 diff --git a/Assets/OurTaiko/Runtime/Play/PlayScene.cs b/Assets/OurTaiko/Runtime/Play/PlayScene.cs
-index 126d6e3c..ee169200 100644
+index 126d6e3c..a17186ca 100644
 --- a/Assets/OurTaiko/Runtime/Play/PlayScene.cs
 +++ b/Assets/OurTaiko/Runtime/Play/PlayScene.cs
-@@ -115,10 +115,9 @@ private set
+@@ -115,10 +115,10 @@ private set
          internal override bool AcceptsHits => songClock.Started && !switcher.IsInputBlocked && !IsPaused && !IsFinished;
          internal override float MovieLaneAlpha => backdrop != null ? backdrop.LaneAlpha : 1;
          SongInfo displayInfo;
@@ -1203,11 +1125,12 @@ index 126d6e3c..ee169200 100644
 -        /// </summary>
 +        // Small BPM readout in the play HUD's bottom-right; built on the first play.
 +        TextMeshProUGUI bpmLabel;
++        double bpmMin, bpmMax;
 +        // The subtitle line shows the SUBTITLE and, when the chart names one, the MAKER in turn.
          const float SubtitleRotationSeconds = 4f;
          string[] subtitleLines = Array.Empty<string>();
          int subtitleIndex;
-@@ -175,6 +174,10 @@ IEnumerator Start()
+@@ -175,6 +175,10 @@ IEnumerator Start()
              resultRestart.onClick.AddListener(Restart);
              resultBack.onClick.AddListener(Back);
              pausePanel.SetActive(false); resultPanel.SetActive(false);
@@ -1218,7 +1141,7 @@ index 126d6e3c..ee169200 100644
              // Disabled and hidden together: an inactive pad neither draws nor registers with InputManager,
              // and pause/resume only re-enables the pads it disabled itself.
              // The touch drum is a single-player setting; two players use the keyboard. A ghost battle
-@@ -211,6 +214,7 @@ IEnumerator Start()
+@@ -211,6 +215,7 @@ IEnumerator Start()
                      if (prepared.HasValue) stage.Use(prepared.Value);
                      else stage.Setup(request.ScenePresets(displayInfo.ScenePreset), request.StageDraw);
                  }
@@ -1226,7 +1149,7 @@ index 126d6e3c..ee169200 100644
                  music.SetAudioSong(song);
                  hitAudio.PrepareAudioEffects(balloonPop, kusudamaPop, adLibHit, mineHit);
                  // The chart's BGMOVIE, else its BGIMAGE, else the stage (ChartBackdropView). Both are
-@@ -228,7 +232,7 @@ IEnumerator Start()
+@@ -228,7 +233,7 @@ IEnumerator Start()
              {
                  Log.Exception("Play", error);
                  IsFinished = true; resultPanel.SetActive(true);
@@ -1235,13 +1158,13 @@ index 126d6e3c..ee169200 100644
              }
              if (IsFinished) { mode.LoadFailed(); yield break; }
              AddModeSwitch();
-@@ -369,7 +373,22 @@ void ShowSubtitleLines(SongInfo info)
+@@ -369,7 +374,24 @@ void ShowSubtitleLines(SongInfo info)
              subtitle.text = subtitleLines.Length > 0 ? subtitleLines[0] : "";
          }
  
 -        /// <summary>Alternates the subtitle and the maker on a fixed cadence, through pauses too.</summary>
-+        // The chart's BPM in the play HUD's bottom-right. The label follows the subtitle's parent
-+        // (the 1920x1080 stage), so no saved scene or prefab changes.
++        // The chart's BPM range in the play HUD's bottom-right. The label follows the subtitle's
++        // parent (the 1920x1080 stage), so no saved scene or prefab changes.
 +        void ShowBpm()
 +        {
 +            if (!BpmReadout.Enabled) { if (bpmLabel != null) bpmLabel.gameObject.SetActive(false); return; }
@@ -1252,19 +1175,21 @@ index 126d6e3c..ee169200 100644
 +                bpmLabel = BpmReadout.Create(parent, "Bpm", BpmReadout.PlaySize,
 +                    new Vector2(1, 0), new Vector2(-40, 118));
 +            }
-+            BpmReadout.Show(bpmLabel, Session != null ? Session.Chart.Bpm : displayInfo.Bpm, true);
++            if (Session != null) BpmReadout.ChartBounds(Session.Chart, displayInfo.Bpm, out bpmMin, out bpmMax);
++            else bpmMin = bpmMax = displayInfo.Bpm;
++            BpmReadout.Show(bpmLabel, bpmMin, bpmMax, true);
 +        }
 +
 +        // Alternates the subtitle and the maker on a fixed cadence, through pauses too.
          void RotateSubtitle()
          {
              if (subtitleLines.Length < 2 || Time.unscaledTime - subtitleShownAt < SubtitleRotationSeconds) return;
-@@ -537,6 +556,8 @@ void UpdatePlayVisuals(double time)
+@@ -537,6 +559,8 @@ void UpdatePlayVisuals(double time)
              foreach (var lane in lanes) lane.ShowVisuals(time, time - visualOffset * songClock.Rate, preview, hideSkipped);
              if (kusudama != null) kusudama.ShowTime(time);
              SampleStage(time);
-+            // Follows a chart's tempo changes; the label only rebuilds when the number changes.
-+            if (bpmLabel != null) BpmReadout.Show(bpmLabel, Session != null ? Session.BpmAt(time) : 0, true);
++            // Shows the chart's full BPM range; the label only rebuilds when the text changes.
++            if (bpmLabel != null) BpmReadout.Show(bpmLabel, bpmMin, bpmMax, true);
          }
  
          /// <summary>1P's drum (touch drum, tests); see PlayerLane.Hit.</summary>
@@ -1327,10 +1252,10 @@ index 9f124d59..fa665d24 100644
              scene.Lane1.ResetAttempt();
 diff --git a/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs b/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs
 new file mode 100644
-index 00000000..d5f08dc0
+index 00000000..809a30fb
 --- /dev/null
 +++ b/Assets/OurTaiko/Runtime/Scenes/BpmReadout.cs
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,97 @@
 +using System.Globalization;
 +using TMPro;
 +using UnityEngine;
@@ -1348,13 +1273,48 @@ index 00000000..d5f08dc0
 +            SettingManager.Instance != null && SettingManager.Instance.Settings.display.ShowBpm;
 +
 +        // "BPM 180", or one decimal when the chart's tempo is not a whole number.
-+        public static string Format(double bpm)
++        public static string Format(double bpm) => Format(bpm, bpm);
++
++        // A chart with tempo changes shows both ends of its range: "BPM 120-180". Values that round
++        // to the same displayed number stay a single reading.
++        public static string Format(double minBpm, double maxBpm)
++        {
++            string low = Number(minBpm), high = Number(maxBpm);
++            if (low.Length == 0) { low = high; high = low; }
++            else if (high.Length == 0) high = low;
++            if (low.Length == 0) return "";
++            if (double.Parse(low, CultureInfo.InvariantCulture) > double.Parse(high, CultureInfo.InvariantCulture))
++                (low, high) = (high, low);
++            return low == high ? "BPM " + low : "BPM " + low + "-" + high;
++        }
++
++        static string Number(double bpm)
 +        {
 +            if (double.IsNaN(bpm) || double.IsInfinity(bpm) || bpm <= 0) return "";
-+            string number = System.Math.Abs(bpm - System.Math.Round(bpm)) < 0.05
++            return System.Math.Abs(bpm - System.Math.Round(bpm)) < 0.05
 +                ? System.Math.Round(bpm).ToString("0", CultureInfo.InvariantCulture)
 +                : bpm.ToString("0.0", CultureInfo.InvariantCulture);
-+            return "BPM " + number;
++        }
++
++        // A parsed chart already carries its initial BPM and each tempo change.
++        public static void ChartBounds(TaikoChart chart, double fallback, out double min, out double max)
++        {
++            min = max = 0;
++            Include(fallback, ref min, ref max);
++            if (chart != null)
++            {
++                Include(chart.Bpm, ref min, ref max);
++                if (chart.Tempos != null)
++                    foreach (var tempo in chart.Tempos) Include(tempo.Bpm, ref min, ref max);
++            }
++            if (min <= 0) min = max = 0;
++        }
++
++        static void Include(double value, ref double min, ref double max)
++        {
++            if (double.IsNaN(value) || double.IsInfinity(value) || value <= 0) return;
++            if (min <= 0 || value < min) min = value;
++            if (max <= 0 || value > max) max = value;
 +        }
 +
 +        // A right-aligned label pinned to one corner of its parent. The anchor makes it follow the
@@ -1378,7 +1338,9 @@ index 00000000..d5f08dc0
 +            return label;
 +        }
 +
-+        public static void Show(TextMeshProUGUI label, double bpm, bool visible)
++        public static void Show(TextMeshProUGUI label, double bpm, bool visible) => Show(label, bpm, bpm, visible);
++
++        public static void Show(TextMeshProUGUI label, double minBpm, double maxBpm, bool visible)
 +        {
 +            if (label == null) return;
 +            bool on = visible && Enabled;
@@ -1386,7 +1348,7 @@ index 00000000..d5f08dc0
 +            if (!on) return;
 +            // Only touch the text when the number changes; a per-frame assignment would rebuild
 +            // the label's mesh every frame.
-+            string text = Format(bpm);
++            string text = Format(minBpm, maxBpm);
 +            if (label.text != text) label.text = text;
 +        }
 +    }
@@ -1785,6 +1747,21 @@ index ed5b13b6..ced1eecd 100644
                  case OptionRow.Neiro:
                      int slot = menu.NeiroSlot;
                      return hitSounds != null && slot < hitSounds.Count ? NeiroName(hitSounds, slot) : L10n.Get("Menu", "options.mute");
+diff --git a/Assets/OurTaiko/Runtime/Scenes/PlateUi.cs b/Assets/OurTaiko/Runtime/Scenes/PlateUi.cs
+index ecaad582..b5192284 100644
+--- a/Assets/OurTaiko/Runtime/Scenes/PlateUi.cs
++++ b/Assets/OurTaiko/Runtime/Scenes/PlateUi.cs
+@@ -169,6 +169,10 @@ public TextMeshProUGUI Label(Transform parent, string text, float size, float x,
+             label.rectTransform.pivot = new Vector2(align < 0 ? 0 : align > 0 ? 1 : 0.5f, 0.5f);
+             label.rectTransform.anchoredPosition = new Vector2(x, -y);
+             label.text = text ?? "";
++            // Screens built through PlateUi (remote room / multi room) are redrawn when their timer
++            // or state changes. Apply the Chinese in-game font before measuring so a fresh label
++            // does not show the stock face for up to the driver's next scan, and then jump to this one.
++            InGameFont.Use(label);
+             if (maxWidth > 0) label.Squeeze(maxWidth);
+             return label;
+         }
 diff --git a/Assets/OurTaiko/Runtime/Scenes/ResultAnalysisView.cs b/Assets/OurTaiko/Runtime/Scenes/ResultAnalysisView.cs
 index 51257364..88a80942 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/ResultAnalysisView.cs
@@ -2205,16 +2182,18 @@ index 1d50e27f..31f1fb32 100644
              boardPool.Push(board.Slot);
              board.Slot = null; board.View = null;
 diff --git a/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Drawing.cs b/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Drawing.cs
-index fd0bd6ff..78810df5 100644
+index fd0bd6ff..24be6171 100644
 --- a/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Drawing.cs
 +++ b/Assets/OurTaiko/Runtime/Scenes/SongSelectScene.Drawing.cs
-@@ -204,6 +204,25 @@ void DrawBoard(Board board, bool focused, double now)
+@@ -204,6 +204,27 @@ void DrawBoard(Board board, bool focused, double now)
              DrawCrown(board, (float)pb, (float)(pb > 0 ? ia : 1));
              DrawScoreRank(board, (float)pb, (float)(pb > 0 ? ia : 1));
              Balloons?.Show(board, board.Balloon, board.Root, FrameTop(board.PanelSize + expansion), board.Group.alpha * (float)ia);
 +            // Every board in the list carries its own BPM, small, in its bottom-right corner; the
 +            // focused one keeps the same spot on the grown panel.
-+            BpmReadout.Show(BoardBpm(board), board.Info.Bpm, true);
++            double bpmMin = board.Info.Bpm, bpmMax = bpmMin;
++            if (board.Song != null) board.Song.BpmRange(board.Info.Bpm, out bpmMin, out bpmMax);
++            BpmReadout.Show(BoardBpm(board), bpmMin, bpmMax, true);
 +        }
 +
 +        // The slot's BPM label, built on first use as a child of the board so it moves with it.
@@ -2234,7 +2213,7 @@ index fd0bd6ff..78810df5 100644
          }
  
          /// <summary>
-@@ -416,6 +435,12 @@ void FillCoursePanel(Board board)
+@@ -416,6 +437,14 @@ void FillCoursePanel(Board board)
              headerOrigin.ShowOrigin(board.Info, 1000);
              headerSub.text = board.Info.Subtitle;
              headerSub.Squeeze(1000);
@@ -2243,7 +2222,9 @@ index fd0bd6ff..78810df5 100644
 +            // and clear of the FPS panel in the bottom-right corner.
 +            courseBpm ??= BpmReadout.Create(coursePanel, "CourseBpm", BpmReadout.CourseSize,
 +                new Vector2(1, 1), new Vector2(-40, -276));
-+            BpmReadout.Show(courseBpm, board.Info.Bpm, true);
++            double bpmMin = board.Info.Bpm, bpmMax = bpmMin;
++            if (board.Song != null) board.Song.BpmRange(board.Info.Bpm, out bpmMin, out bpmMax);
++            BpmReadout.Show(courseBpm, bpmMin, bpmMax, true);
          }
  
          void DrawScoreRank(Board board, float p, float fade)
@@ -2303,19 +2284,18 @@ index 1d890b8d..9c312533 100644
      }
  }
 diff --git a/Assets/OurTaiko/Runtime/Settings/GameSettings.cs b/Assets/OurTaiko/Runtime/Settings/GameSettings.cs
-index 133532e9..26d11f3f 100644
+index 133532e9..88fb823d 100644
 --- a/Assets/OurTaiko/Runtime/Settings/GameSettings.cs
 +++ b/Assets/OurTaiko/Runtime/Settings/GameSettings.cs
-@@ -44,6 +44,8 @@ public static GameSettings FromJson(string json)
+@@ -44,6 +44,7 @@ public static GameSettings FromJson(string json)
              settings.play.drumPadSizePercent = settings.play.DrumPadSizePercent;
              settings.play.defaultOptions = settings.play.DefaultOptions;
              settings.display ??= new DisplaySettings();
-+            settings.display.flyingNoteDraw = settings.display.FlyingNoteDraw;
 +            settings.display.flyingAmount = settings.display.FlyingAmount;
              settings.audio ??= new AudioOptions();
              settings.audio.volume ??= new SoundVolumes();
              settings.audio.backend = settings.audio.Backend;
-@@ -120,9 +122,9 @@ public sealed class GeneralSettings
+@@ -120,9 +121,9 @@ public sealed class GeneralSettings
          /// settings overlay's SecretCode turns it on and off, and a click on Entry's stars pill turns it on
          /// (EntryScene.ShowUnannounced).
          /// </summary>
@@ -2327,15 +2307,11 @@ index 133532e9..26d11f3f 100644
          /// <summary>The player has read what the others in world mode see of them.</summary>
          public bool worldTold;
          /// <summary>
-@@ -247,7 +249,17 @@ public sealed class DisplaySettings
+@@ -247,7 +248,13 @@ public sealed class DisplaySettings
          public WindowMode WindowMode => Enum.IsDefined(typeof(WindowMode), windowMode) ? windowMode : WindowMode.Windowed;
          public Vector2Int WindowSize => new(windowWidth, windowHeight);
  
 -        /// <summary>Applies these settings to the running player; render every frame (no frame skipping).</summary>
-+        // 0: today's interface images. 1: sprites. Anything else is treated as 0.
-+        public const int FlyingCurrent = 0, FlyingSprite = 1;
-+        public int flyingNoteDraw = FlyingCurrent;
-+        public int FlyingNoteDraw => flyingNoteDraw == FlyingSprite ? FlyingSprite : FlyingCurrent;
 +        // 0: every hit flies. 1: normal notes fly, drumroll hits do not. 2: nothing flies.
 +        public const int FlyingHigh = 0, FlyingMedium = 1, FlyingLow = 2;
 +        public int flyingAmount = FlyingHigh;
@@ -2346,7 +2322,7 @@ index 133532e9..26d11f3f 100644
          public void Apply()
          {
              DisplayWindow.Apply(WindowMode, WindowSize);
-@@ -274,5 +286,14 @@ public int TargetFrameRate
+@@ -274,5 +281,14 @@ public int TargetFrameRate
                  return targetFrameRate;
              }
          }
@@ -2362,7 +2338,7 @@ index 133532e9..26d11f3f 100644
      }
  }
 diff --git a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
-index e703f789..1a848f74 100644
+index e703f789..f259bad5 100644
 --- a/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
 +++ b/Assets/OurTaiko/Runtime/Settings/SettingsCatalog.cs
 @@ -20,6 +20,8 @@ public sealed class SettingRow
@@ -2526,15 +2502,11 @@ index e703f789..1a848f74 100644
              groups.Add(new SettingGroup(T("display.group.background"),
                  SettingRow.Toggle("movie", T("display.movie"), T("display.movieDesc"),
                      s => s.display.backgroundMovie, (s, on) => s.display.backgroundMovie = on),
-@@ -341,15 +366,20 @@ static IReadOnlyList<SettingGroup> Display(SoundPlatform platform, DisplaySettin
+@@ -341,15 +366,16 @@ static IReadOnlyList<SettingGroup> Display(SoundPlatform platform, DisplaySettin
              groups.Add(new SettingGroup(T("display.group.lyrics"),
                  SettingRow.Toggle("lyrics", T("display.lyrics"), T("display.lyricsDesc"),
                      s => s.display.lyrics, (s, on) => s.display.lyrics = on)));
-+            groups.Add(new SettingGroup("Flying Notes",
-+                SettingRow.Choice("flying-notes", "Flying Notes",
-+                    "Images draws each flying note as an interface image. Sprites uses the same drawing as the notes on the lane, still one note for every hit.",
-+                    new[] { "Images", "Sprite" },
-+                    s => s.display.FlyingNoteDraw, (s, i) => s.display.flyingNoteDraw = i),
++            groups.Add(new SettingGroup("Flying Amount",
 +                SettingRow.Choice("flying-amount", "Flying Amount",
 +                    "High: every hit flies. Medium: normal notes fly, drumroll hits do not. Low: nothing flies.",
 +                    new[] { "High", "Medium", "Low" },
@@ -2553,7 +2525,7 @@ index e703f789..1a848f74 100644
          static IEnumerable<SettingRow> Window(SoundPlatform platform, DisplaySettings display)
          {
              bool windows = platform == SoundPlatform.Windows;
-@@ -391,6 +421,9 @@ static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
+@@ -391,6 +417,9 @@ static IEnumerable<SettingRow> Rendering(SoundPlatform platform)
                      s => s.display.vSync, (s, on) => s.display.vSync = on);
              yield return SettingRow.Toggle("fps-counter", T("display.fpsCounter"), T("display.fpsCounterDesc"),
                  s => s.display.fpsCounter, (s, on) => s.display.fpsCounter = on);
@@ -2563,7 +2535,7 @@ index e703f789..1a848f74 100644
              yield return SettingRow.Toggle("chara-3d", T("display.chara3D"), T("display.chara3DDesc"),
                  s => s.display.chara3D, (s, on) => s.display.chara3D = on);
          }
-@@ -484,11 +517,22 @@ static SettingRow[] Timing(GameSettings settings)
+@@ -484,11 +513,22 @@ static SettingRow[] Timing(GameSettings settings)
  
          static SettingRow[] Seat(int seat) => KeyboardBindings.SettingsOrder.Where(k => k.IsDrum() && k.Seat() == seat).Select(SettingRow.Keys).ToArray();
  
@@ -2591,7 +2563,7 @@ index e703f789..1a848f74 100644
          static SettingRow[] Account(int seat)
          {
              string player = (seat + 1) + "P";
-@@ -510,7 +554,7 @@ static SettingRow SkinRow()
+@@ -510,7 +550,7 @@ static SettingRow SkinRow()
          }
  
          static SettingRow Volume(string id, string label, string description, Func<SoundVolumes, float> get, Action<SoundVolumes, float> set)
@@ -2600,7 +2572,7 @@ index e703f789..1a848f74 100644
                  s => Mathf.Clamp(Mathf.RoundToInt(get(s.audio.volume) * 100 / 5f) * 5, 0, 200), (s, v) => set(s.audio.volume, v / 100f),
                  v => v + "%", 0, 200, slider: true, stepText: "5%");
  
-@@ -542,9 +586,12 @@ static SettingRow DeviceToggle(string id, string label, string description, Func
+@@ -542,9 +582,12 @@ static SettingRow DeviceToggle(string id, string label, string description, Func
  
          /// <summary>The banner's text for an output that is playing.</summary>
          public static string OutputStatus(AudioBackend backend, string exclusiveDevice, string exclusiveFailure)
@@ -2616,7 +2588,7 @@ index e703f789..1a848f74 100644
  
          /// <summary>BassSimple's card on Linux. A saved card that is not connected stays selected, and saved.</summary>
          static SettingRow LinuxAlsaDevice(string saved)
-@@ -606,7 +653,7 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -606,7 +649,7 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
                  SettingRow.Choice("backend", T("sound.backend"), T("sound.backendDesc"),
                      Array.ConvertAll(backends, b => b == AudioBackend.Automatic ? T("sound.automatic") : b.ToString()),
                      s => Array.IndexOf(backends, s.audio.backend), (s, i) => s.audio.backend = backends[i],
@@ -2625,7 +2597,7 @@ index e703f789..1a848f74 100644
              };
              // A backend this platform does not offer (a Windows settings file opened on a Mac) is shown
              // as Automatic by the row above, and AudioEngine falls back the same way; show its rows.
-@@ -616,12 +663,12 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -616,12 +659,12 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
              if (platform == SoundPlatform.Linux) output.Add(LinuxAlsaDevice(linuxAlsaDevice));
              if (selected == AudioBackend.BassSimple)
              {
@@ -2644,7 +2616,7 @@ index e703f789..1a848f74 100644
                  if (platform == SoundPlatform.Android)
                      output.Add(DeviceToggle("android-aaudio", T("sound.aaudio"), T("sound.aaudioDesc"), a => a.androidAAudio, (a, v) => a.androidAAudio = v));
              }
-@@ -653,9 +700,9 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
+@@ -653,9 +696,9 @@ public static IReadOnlyList<SettingGroup> Sound(SoundPlatform platform, AudioBac
                  new[] { T("sound.automatic"), T("sound.clock.heard"), T("sound.clock.sent") }, s => (int)s.audio.Clock, (s, i) => s.audio.clock = (AudioClock)i,
                  list: true, notes: new[]
                  {
@@ -3928,62 +3900,6 @@ index 9bda00c9..2ff98b17 100644
          [Test]
          public void LessExamsFailTheMomentTheirAllowanceIsUsedUp()
          {
-diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs
-new file mode 100644
-index 00000000..7482c21d
---- /dev/null
-+++ b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs
-@@ -0,0 +1,42 @@
-+using NUnit.Framework;
-+
-+namespace OurTaiko.Tests
-+{
-+    public sealed class FlyingNoteDrawTests
-+    {
-+        [Test]
-+        public void MissingAndUnknownValuesStayOnTheCurrentDrawing()
-+        {
-+            Assert.That(new GameSettings().display.FlyingNoteDraw, Is.EqualTo(DisplaySettings.FlyingCurrent));
-+            Assert.That(GameSettings.FromJson("{}").display.FlyingNoteDraw, Is.EqualTo(DisplaySettings.FlyingCurrent));
-+            Assert.That(GameSettings.FromJson("{\"display\":{\"flyingNoteDraw\":9}}").display.FlyingNoteDraw,
-+                Is.EqualTo(DisplaySettings.FlyingCurrent));
-+        }
-+
-+        [Test]
-+        public void FlyingAmountDefaultsToHighAndMediumSkipsDrumrollsOnly()
-+        {
-+            var display = new DisplaySettings();
-+            Assert.That(display.FlyingAmount, Is.EqualTo(DisplaySettings.FlyingHigh));
-+            Assert.That(display.Flies(false) && display.Flies(true), Is.True);
-+            Assert.That(GameSettings.FromJson("{\"display\":{\"flyingAmount\":9}}").display.FlyingAmount,
-+                Is.EqualTo(DisplaySettings.FlyingHigh));
-+            display.flyingAmount = DisplaySettings.FlyingMedium;
-+            Assert.That(display.Flies(false), Is.True);
-+            Assert.That(display.Flies(true), Is.False);
-+            display.flyingAmount = DisplaySettings.FlyingLow;
-+            Assert.That(display.Flies(false) || display.Flies(true), Is.False);
-+        }
-+
-+        [Test]
-+        public void TheChosenDrawingAndAmountSurviveJson()
-+        {
-+            var settings = new GameSettings();
-+            settings.display.flyingNoteDraw = DisplaySettings.FlyingSprite;
-+            settings.display.flyingAmount = DisplaySettings.FlyingLow;
-+            var loaded = GameSettings.FromJson(settings.ToJson());
-+            Assert.That(loaded.display.FlyingNoteDraw, Is.EqualTo(DisplaySettings.FlyingSprite));
-+            Assert.That(loaded.display.FlyingAmount, Is.EqualTo(DisplaySettings.FlyingLow));
-+        }
-+    }
-+}
-diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs.meta b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs.meta
-new file mode 100644
-index 00000000..6f35e60f
---- /dev/null
-+++ b/Assets/OurTaiko/Tests/Finished/EditMode/FlyingNoteDrawTests.cs.meta
-@@ -0,0 +1,2 @@
-+fileFormatVersion: 2
-+guid: 7b2bc9e7f2d84f0b9e2b5c6a1d3f4e8a
 diff --git a/Assets/OurTaiko/Tests/Finished/EditMode/PracticeTests.cs b/Assets/OurTaiko/Tests/Finished/EditMode/PracticeTests.cs
 index 1f7295bd..97d1b4b3 100644
 --- a/Assets/OurTaiko/Tests/Finished/EditMode/PracticeTests.cs

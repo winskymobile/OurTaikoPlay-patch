@@ -10,4 +10,4 @@ preset|full|complete
 preset|all|complete
 
 # module|id|patch file|requires|title
-module|complete|01-complete.patch||macOS 数据目录、简繁译文、选曲 / 结算 / 段位、飞出音符、BPM、平滑、窗口模式、暂停设置、自动连打、练习 / 段位低分配优化
+module|complete|01-complete.patch||macOS 数据目录、简繁译文、选曲 / 结算 / 段位、飞出数量、BPM、音符平滑、窗口模式、暂停设置、自动连打、练习 / 段位低分配优化、隐藏模式常驻
